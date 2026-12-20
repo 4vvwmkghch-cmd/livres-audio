@@ -179,36 +179,92 @@ body.lock #note{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 .dropov.show{display:grid}
 @media(min-width:700px){.mc .ct{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Style étagères */
+:root{--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;--glass:light-dark(rgba(250,250,252,.82),rgba(44,44,46,.72));--sel:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.14));--g:max(16px,env(safe-area-inset-left))}
+.views{max-width:none;padding:0 0 calc(112px + env(safe-area-inset-bottom))}
+body.hasmini .views{padding-bottom:calc(184px + env(safe-area-inset-bottom))}
+.pad{max-width:1100px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+h1{font-family:var(--serif);font-size:36px}
+.shelf{padding:28px 0 30px}
+.shelf:nth-child(odd){background:var(--bg2)}
+.shh{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:8px}
+.shh:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.shh h2{font-family:var(--serif);font-size:30px;line-height:1.1;font-weight:700;margin:0}
+.chev{width:24px;height:24px;fill:none;stroke:var(--mut);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shp{margin:6px 0 16px;color:var(--mut);font-size:17px}
+.shtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.navs{display:flex;gap:8px}
+.navs button{width:44px;height:44px;border-radius:50%;border:0;background:var(--sel);color:var(--ink);display:grid;place-items:center}
+.navs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:none){.navs{display:none}}
+.rail{list-style:none;margin:0;padding:0 var(--g);display:grid;grid-auto-flow:column;grid-auto-columns:min(42vw,210px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--g);scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail>li{scroll-snap-align:start;min-width:0}
+@media(min-width:1132px){.rail{padding-inline:calc((100vw - 1068px)/2);scroll-padding-inline:calc((100vw - 1068px)/2)}}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px}
+.mc{border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.18),0 12px 26px -10px rgba(0,0,0,.5)}
+.brow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 8px;border-radius:9px;border:1.5px solid currentColor;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bk.on .tag{color:var(--acct)}
+.bk.missing .tag{color:var(--mut)}
+.hp{width:22px;height:22px;color:var(--mut);flex:none}
+.brow .dots{margin-left:auto}
+.bk .bb{margin-top:4px}
+.srch{display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:12px;padding:0 12px;margin-bottom:22px}
+.srch svg{width:20px;height:20px;color:var(--mut);flex:none}
+.srch input{flex:1;min-height:44px;border:0;background:transparent;font-size:17px;outline:none}
+.srch:focus-within{outline:3px solid var(--acc);outline-offset:1px}
+.tabbar{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:6px;gap:0;justify-content:space-between;border-radius:36px;border:0;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.16))}
+.tab{flex:1;min-height:58px;border-radius:30px;color:var(--ink);font-size:13px;font-weight:600}
+.tab[aria-selected=true]{background:var(--sel);color:var(--ink)}
+.tab svg{width:28px;height:26px}
+.mini{bottom:calc(84px + env(safe-area-inset-bottom));max-width:520px;border-radius:32px;height:62px;padding:0 8px;background:var(--glass)}
+.mio .mc{border-radius:50%;width:46px;box-shadow:none}
+.mio .mc::before{display:none}
+.mp{left:24px;max-width:calc(100% - 48px);border-radius:2px}
+#note{bottom:calc(env(safe-area-inset-bottom) + 90px)}
+body.hasmini #note{bottom:calc(env(safe-area-inset-bottom) + 156px)}
+#vHome .empty{padding-bottom:40px}
 </style>
 </head>
 <body>
 <div class="views">
- <section id="vLib">
-  <div class="lt">
-   <h1>Bibliothèque</h1>
-   <div class="ha">
-    <button class="rb" id="sortBtn" type="button" aria-label="Trier et options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
-    <label class="rb" for="pick" aria-label="Ajouter des livres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label>
+ <section id="vHome">
+  <div class="pad">
+   <div class="lt"><h1>Accueil</h1><div class="ha"><label class="rb" for="pick" aria-label="Ajouter des livres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label></div></div>
+   <div class="ghost" id="ghost" hidden><p id="ghostTxt"></p><label class="btn" for="pick">Rajouter mes livres</label></div>
+   <div class="now" id="now" hidden>
+    <button class="nowo" id="nowOpen" type="button"><span class="mc nc" id="nowCover"></span><span class="nt"><small>Reprendre</small><b id="nowTitle"></b><span id="nowSub"></span><span class="nb"><i id="nowBar"></i></span></span></button>
+    <button class="pb" id="nowPlay" type="button" aria-label="Lecture"><svg viewBox="0 0 24 24"><path id="nowIc" d="M8 5v14l11-7z"/></svg></button>
+   </div>
+   <div class="empty" id="empty">
+    <svg class="art" viewBox="0 0 240 150" aria-hidden="true"><rect x="34" y="34" width="72" height="100" rx="7" fill="#4a7bd8" transform="rotate(-8 70 84)"/><rect x="150" y="36" width="66" height="96" rx="7" fill="#e7a93b" transform="rotate(7 183 84)"/><rect x="82" y="18" width="80" height="116" rx="7" fill="#ff5a3c"/><path d="M100 76v10M109 66v30M118 58v46M127 68v26M136 62v38M145 72v18" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+    <h3>Ajoutez vos livres audio</h3>
+    <p>Choisissez vos fichiers (M4B, MP3, M4A, OGG, OPUS, FLAC, WAV ou ZIP), depuis Sur mon iPhone ou iCloud Drive. Chaque fichier .m4b devient un livre, avec son titre et sa pochette. Rien n'est envoyé en ligne.</p>
+    <p class="tip" id="installTip" hidden><strong>Installer sur l'iPhone :</strong> dans Safari, touchez le bouton Partager puis « Sur l'écran d'accueil ». L'application s'ouvre alors en plein écran, marche sans internet et garde vos livres.</p>
+    <div class="acts"><label class="btn" for="pick">Choisir des fichiers</label><button class="btn alt" id="demo" type="button">Essayer un exemple</button></div>
    </div>
   </div>
-  <div class="ghost" id="ghost" hidden><p id="ghostTxt"></p><label class="btn" for="pick">Rajouter mes livres</label></div>
-  <div class="now" id="now" hidden>
-   <button class="nowo" id="nowOpen" type="button"><span class="mc nc" id="nowCover"></span><span class="nt"><small>Reprendre</small><b id="nowTitle"></b><span id="nowSub"></span><span class="nb"><i id="nowBar"></i></span></span></button>
-   <button class="pb" id="nowPlay" type="button" aria-label="Lecture"><svg viewBox="0 0 24 24"><path id="nowIc" d="M8 5v14l11-7z"/></svg></button>
-  </div>
-  <div class="sec" id="libHead" hidden><h2 id="libCount"></h2><button class="link" id="sortLbl" type="button"></button></div>
-  <ul id="lib"></ul>
-  <div class="empty" id="empty">
-   <svg class="art" viewBox="0 0 240 150" aria-hidden="true"><rect x="34" y="34" width="72" height="100" rx="7" fill="#4a7bd8" transform="rotate(-8 70 84)"/><rect x="150" y="36" width="66" height="96" rx="7" fill="#e7a93b" transform="rotate(7 183 84)"/><rect x="82" y="18" width="80" height="116" rx="7" fill="#ff5a3c"/><path d="M100 76v10M109 66v30M118 58v46M127 68v26M136 62v38M145 72v18" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
-   <h3>Ajoutez vos livres audio</h3>
-   <p>Choisissez vos fichiers (M4B, MP3, M4A, OGG, OPUS, FLAC, WAV ou ZIP). Chaque fichier .m4b devient un livre, avec son titre et sa pochette. Rien n'est envoyé en ligne.</p>
-   <p class="tip" id="installTip" hidden><strong>Installer sur l'iPhone :</strong> dans Safari, touchez le bouton Partager puis « Sur l'écran d'accueil ». L'application s'ouvre alors en plein écran, marche sans internet et garde vos livres.</p>
-   <div class="acts"><label class="btn" for="pick">Choisir des fichiers</label><button class="btn alt" id="demo" type="button">Essayer un exemple</button></div>
+  <div id="shelves"></div>
+ </section>
+ <section id="vLib" hidden>
+  <div class="pad">
+   <div class="lt"><h1>Bibliothèque</h1><div class="ha"><button class="rb" id="sortBtn" type="button" aria-label="Trier et options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><label class="rb" for="pick" aria-label="Ajouter des livres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label></div></div>
+   <div class="sec" id="libHead" hidden><h2 id="libCount"></h2><button class="link" id="sortLbl" type="button"></button></div>
+   <ul class="grid" id="lib"></ul>
+   <p class="none" id="libNone" hidden>Aucun livre pour l'instant. Touchez + pour en ajouter.</p>
   </div>
  </section>
  <section id="vMarks" hidden>
-  <div class="lt"><h1>Signets</h1></div>
-  <ul id="marks"></ul>
+  <div class="pad"><div class="lt"><h1>Signets</h1></div><ul id="marks"></ul></div>
+ </section>
+ <section id="vSearch" hidden>
+  <div class="pad">
+   <div class="lt"><h1>Recherche</h1></div>
+   <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Titres, auteurs" aria-label="Rechercher un livre" autocomplete="off"></div>
+   <ul class="grid" id="res"></ul>
+   <p class="none" id="resNone" hidden></p>
+  </div>
  </section>
 </div>
 
@@ -220,9 +276,10 @@ body.lock #note{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 </div>
 
 <nav class="tabbar" aria-label="Navigation">
- <button class="tab" id="tabL" type="button" aria-selected="true"><svg viewBox="0 0 26 24"><path d="M3 3h4.6v18H3zM9.2 3h4.6v18H9.2zM15.4 4.3l4.4-1.1 4.5 17.3-4.4 1.1z"/></svg>Bibliothèque</button>
+ <button class="tab" id="tabH" type="button" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3.2l9 7.6-1.3 1.5-1.2-1V20a1 1 0 0 1-1 1H14v-6h-4v6H6.5a1 1 0 0 1-1-1v-8.7l-1.2 1L3 10.8z"/></svg>Accueil</button>
+ <button class="tab" id="tabL" type="button" aria-selected="false"><svg viewBox="0 0 26 24"><path d="M3 3h4.6v18H3zM9.2 3h4.6v18H9.2zM15.4 4.3l4.4-1.1 4.5 17.3-4.4 1.1z"/></svg>Bibliothèque</button>
  <button class="tab" id="tabM" type="button" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Signets</button>
- <label class="tab" for="pick"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v4h4v2h-4v4h-2v-4H7v-2h4V7z"/></svg>Ajouter</label>
+ <button class="tab" id="tabS" type="button" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>Recherche</button>
 </nav>
 
 <div class="player paused" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Lecture en cours">
@@ -432,7 +489,7 @@ async function addFiles(list,save=true){
  const added=books.length-nb;
  if(curTrack&&curTrack.file&&!url)load(cur,false);
  if(!book&&books.length){openBook(gs.length?books.find(b=>b.id===gs[0].id):revived[0].b,false)}
- if(added>1)showTab('L');
+ if(added>1)showTab('H');
  render();probe();readMeta();
  if(!save)return;
  const total=revived.length+gs.reduce((s,g)=>s+g.files.length+(g.img?1:0),0);let k=0;
@@ -633,6 +690,9 @@ $('mark').onclick=addMark;
 /* Interface */
 const SORTS={tome:'Numéro de tome',titre:'Titre',auteur:'Auteur',recent:'Écoutés récemment',prog:'En cours d\'abord',ajout:'Date d\'ajout'};
 const DOTS='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const HP='<svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="5" height="8" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="8" rx="2" fill="currentColor"/></svg>';
+const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const NAVS='<span class="navs"><button type="button" data-nav="-1" aria-label="Précédents"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-nav="1" aria-label="Suivants"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span>';
 const imgOf=b=>b&&b.coverUrl?`<img alt="" src="${b.coverUrl}" data-cv="${esc(b.id)}">`:'';
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function render(){
@@ -651,10 +711,9 @@ function render(){
  $('libHead').hidden=!books.length;
  $('libCount').textContent=books.length+' livre'+(books.length>1?'s':'');
  $('sortLbl').textContent=SORTS[sortBy];
- $('lib').innerHTML=sorted().map(b=>{
-  const s=stats(b),t=titleOf(b),on=b===book,ms=b.tracks.some(x=>!x.file),pc=Math.round(s.pc);
-  const st=ms?'À rajouter':on&&!a.paused?'En écoute':s.pc>=99?'Terminé':s.pc>0?pc+' %':s.total?hrs(s.total):'Nouveau';
-  return `<li class="bk${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-open="${esc(b.id)}" aria-label="Écouter ${esc(t)}"><span class="mc" style="background:${coverBg(t)}">${b.coverUrl?imgOf(b):`<span class="ct">${esc(t)}</span>`}${on&&!a.paused?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>':''}</span></button><span class="bt">${esc(t)}</span>${b.artist?`<span class="ba">${esc(b.artist)}</span>`:''}<span class="brow"><span class="bs">${st}</span><button class="dots" type="button" data-menu="${esc(b.id)}" aria-label="Options pour ${esc(t)}">${DOTS}</button></span>${s.pc>0&&s.pc<99?`<span class="bb"><i style="width:${s.pc}%"></i></span>`:''}</li>`}).join('');
+ $('lib').innerHTML=sorted().map(card).join('');
+ $('libNone').hidden=books.length>0;
+ renderHome();renderSearch();
  $('tracks').innerHTML=tracks.map((t,i)=>{
   const p=pos[t.key],d=t.dur||p?.d||0,tt2=i===cur?((url&&a.currentTime)||p?.t||0):(p?.t||0),done=d&&tt2>=d-2;
   return `<li class="row${i===cur?' on':''}${done&&i!==cur?' done':''}" data-i="${i}"><span class="n">${i+1}</span><span class="t" title="${esc(t.fname)}">${esc(t.name)}</span><span class="d">${done&&i!==cur?'Écouté':d?fmt(d):'…'}</span><button class="x" type="button" data-rm="${i}" aria-label="Retirer ${esc(t.name)}">×</button><div class="bar"><i style="width:${d?Math.min(100,tt2/d*100):0}%"></i></div></li>`}).join('');
@@ -664,6 +723,32 @@ function render(){
  $('sheet').classList.toggle('paused',a.paused);
  tick();
 }
+function card(b){
+ const s=stats(b),t=titleOf(b),on=b===book,ms=b.tracks.some(x=>!x.file);
+ const tag=ms?'À rajouter':on&&!a.paused?'En écoute':s.pc>=99?'Terminé':s.pc>0?Math.round(s.pc)+' %':s.total?hrs(s.total):'Nouveau';
+ return `<li class="bk${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-open="${esc(b.id)}" aria-label="Écouter ${esc(t)}${b.artist?', '+esc(b.artist):''}"><span class="mc" style="background:${coverBg(t)}">${b.coverUrl?imgOf(b):`<span class="ct">${esc(t)}</span>`}${on&&!a.paused?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>':''}</span></button><span class="brow"><span class="tag">${tag}</span>${HP}<button class="dots" type="button" data-menu="${esc(b.id)}" aria-label="Options pour ${esc(t)}">${DOTS}</button></span>${s.pc>0&&s.pc<99&&!ms?`<span class="bb"><i style="width:${s.pc}%"></i></span>`:''}</li>`;
+}
+function renderHome(){
+ const st=b=>stats(b).pc,by=(f,o)=>books.filter(f).sort(o||sorters.tome),sh=[];
+ const going=by(b=>b!==book&&st(b)>0&&st(b)<99,sorters.recent);
+ if(going.length)sh.push(['En cours','Les livres que vous avez commencés.',going,'recent']);
+ const fresh=by(b=>st(b)===0&&b!==book);
+ if(fresh.length)sh.push(['À écouter','Les livres que vous n\'avez pas encore commencés.',fresh,'tome']);
+ const art={};for(const b of books)if(b.artist){const k=b.artist.split(',')[0].trim();(art[k]=art[k]||[]).push(b)}
+ for(const [k,v] of Object.entries(art).sort((x,y)=>y[1].length-x[1].length))if(v.length>1)sh.push([k,v.length+' livres, dans l\'ordre des tomes.',v.sort(sorters.tome),'auteur']);
+ if(books.length>2)sh.push(['Ajoutés récemment','Les derniers livres arrivés dans votre bibliothèque.',[...books].sort((x,y)=>(bm(y.id).added||0)-(bm(x.id).added||0)).slice(0,12),'ajout']);
+ const fin=by(b=>st(b)>=99);
+ if(fin.length)sh.push(['Terminés','Les livres que vous avez fini d\'écouter.',fin,'prog']);
+ $('shelves').innerHTML=sh.map(([h,p,list,sort])=>`<section class="shelf"><div class="pad"><div class="shtop"><button class="shh" type="button" data-sort="${sort}"><h2>${esc(h)}</h2>${CHEV}</button>${NAVS}</div><p class="shp">${esc(p)}</p></div><ul class="rail">${list.map(card).join('')}</ul></section>`).join('');
+}
+function renderSearch(){
+ const raw=$('q').value.trim(),norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),nq=norm(raw);
+ const hits=raw?books.filter(b=>norm(titleOf(b)+' '+(b.artist||'')+' '+b.tracks.map(t=>t.fname).join(' ')).includes(nq)).sort(sorters.tome):[];
+ $('res').innerHTML=hits.map(card).join('');
+ $('resNone').hidden=hits.length>0;
+ $('resNone').textContent=!books.length?'Votre bibliothèque est vide.':raw?'Aucun livre ne correspond à « '+raw+' ».':'Tapez un titre, un auteur ou un numéro de tome.';
+}
+$('q').addEventListener('input',renderSearch);
 function drawCover(){
  const c=$('cover'),t=book?titleOf(book):'Votre livre';
  c.style.background=coverBg(t);
@@ -757,13 +842,17 @@ async function clearAll(){
  try{await idb('readwrite',s=>s.clear())}catch{}
  drawCover();render();setPlayIcon();note('Bibliothèque vidée. Vos positions et signets sont gardés si vous rajoutez les mêmes fichiers.');
 }
-$('lib').onclick=e=>{
+function onCards(e){
+ const nv=e.target.closest('[data-nav]');if(nv){const rail=nv.closest('.shelf').querySelector('.rail');rail.scrollBy({left:+nv.dataset.nav*rail.clientWidth*.8,behavior:reduce()?'auto':'smooth'});return}
+ const so=e.target.closest('[data-sort]');if(so){sortBy=so.dataset.sort;LS.set('sort',sortBy);render();showTab('L');scrollTo(0,0);return}
+
  const mn=e.target.closest('[data-menu]');if(mn){bookMenu(books.find(x=>x.id===mn.dataset.menu));return}
  const go=e.target.closest('[data-open]');if(!go)return;
  const b=books.find(x=>x.id===go.dataset.open);if(!b)return;
  if(book===b&&curTrack&&!curTrack.file){askFile();return}
  openBook(b,true);if(curTrack&&curTrack.file)openSheet();
-};
+}
+for(const id of['lib','shelves','res'])$(id).addEventListener('click',onCards);
 $('tracks').onclick=async e=>{
  const rm=e.target.closest('[data-rm]');
  if(rm){const i=+rm.dataset.rm,t=tracks[i];
@@ -783,8 +872,8 @@ $('marks').onclick=e=>{
 };
 $('marks').addEventListener('change',e=>{const id=e.target.dataset.note;if(!id)return;const m=marks.find(x=>x.id===id);if(m){m.note=e.target.value;LS.set('marks',marks);queueSync(true)}});
 
-function showTab(w){if(w!=='M')w='L';$('tabL').setAttribute('aria-selected',w==='L');$('tabM').setAttribute('aria-selected',w==='M');$('vLib').hidden=w!=='L';$('vMarks').hidden=w!=='M';LS.set('tab',w)}
-$('tabL').onclick=()=>{showTab('L');scrollTo(0,0)};$('tabM').onclick=()=>{showTab('M');scrollTo(0,0)};
+function showTab(w){if(!['H','L','M','S'].includes(w))w='H';for(const k of['H','L','M','S'])$('tab'+k).setAttribute('aria-selected',w===k);$('vHome').hidden=w!=='H';$('vLib').hidden=w!=='L';$('vMarks').hidden=w!=='M';$('vSearch').hidden=w!=='S';LS.set('tab',w)}
+for(const k of['H','L','M','S'])$('tab'+k).onclick=()=>{const was=$('tab'+k).getAttribute('aria-selected')==='true';showTab(k);scrollTo(0,0);if(k==='S'&&!was)setTimeout(()=>$('q').focus(),60)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('as').hidden)closeMenu();else if(!$('chaps').hidden)$('chaps').hidden=true;else closeSheet()}});
 
 /* Fichiers : sélection et glisser-déposer */
@@ -797,6 +886,7 @@ addEventListener('drop',e=>{e.preventDefault();dc=0;ov.classList.remove('show');
 
 /* Clavier */
 addEventListener('keydown',e=>{
+ const rl=e.target.closest&&e.target.closest('.rail');if(rl&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const li=e.target.closest('li'),nx=e.key==='ArrowRight'?li.nextElementSibling:li.previousElementSibling;if(nx){nx.querySelector('.go').focus();nx.scrollIntoView({inline:'nearest',block:'nearest'})}return}
  if(e.target.matches('input[type=text],input:not([type]),textarea,select')||e.ctrlKey||e.metaKey||e.altKey||!$('as').hidden)return;
  const k=e.key;
  if(k===' '||k==='k'){if(e.target.matches('button')&&k===' ')return;e.preventDefault();toggle()}
@@ -826,7 +916,7 @@ $('demo').onclick=()=>{
 
 /* Démarrage : recharger la bibliothèque gardée */
 if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))$('installTip').hidden=false;
-drawCover();render();setPlayIcon();showTab(LS.get('tab','L'));
+drawCover();render();setPlayIcon();showTab(LS.get('tab','H'));
 (async()=>{
  try{
   addGhosts(LS.get('lib',[]));
