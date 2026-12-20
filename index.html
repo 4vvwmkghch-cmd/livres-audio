@@ -238,18 +238,23 @@ let books=[],book=null,tracks=[],cur=-1,curTrack=null,url=null,dragging=false,la
 let pos=LS.get('pos',{}),marks=LS.get('marks',[]),speed=+LS.get('speed',1),meta=LS.get('books',{});
 const bm=id=>meta[id]||(meta[id]={});
 const saveMeta=()=>{LS.set('books',meta);queueSync()};
-const titleOf=b=>bm(b.id).title||b.mt||b.auto||'Livre audio';
+const titleOf=b=>fixTxt(bm(b.id).title||b.mt||b.auto||'Livre audio');
 const keyOf=f=>f.name+'|'+f.size;
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const hrs=s=>{const m=Math.max(0,Math.round(s/60)),h=m/60|0;return h?h+' h '+String(m%60).padStart(2,'0'):(m%60)+' min'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const clean=n=>n.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim();
+/* Noms de fichiers mal décodés (apostrophes, guillemets Windows) */
+const W1252={128:'€',130:'‚',131:'ƒ',132:'„',133:'…',134:'†',135:'‡',136:'ˆ',137:'‰',138:'Š',139:'‹',140:'Œ',142:'Ž',145:'‘',146:'’',147:'“',148:'”',149:'•',150:'–',151:'—',152:'˜',153:'™',154:'š',155:'›',156:'œ',158:'ž',159:'Ÿ'};
+const fixTxt=s=>String(s).replace(/[\u0080-\u009f]/g,c=>W1252[c.charCodeAt(0)]||'');
+const clean=n=>fixTxt(n).replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim();
 const cmp=(x,y)=>String(x).localeCompare(String(y),'fr',{numeric:true,sensitivity:'base'});
 const isAudio=f=>f.type.startsWith('audio/')||/\.(mp3|mp4|m4a|m4b|aac|ogg|oga|opus|flac|wav|webm|mka|3gp|amr|wma)$/i.test(f.name);
 const isZip=f=>/zip/i.test(f.type)||/\.zip$/i.test(f.name);
 const isImg=f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif)$/i.test(f.name);
 const mime={mp3:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',wav:'audio/wav',webm:'audio/webm',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'};
 const dirOf=new WeakMap();
+/* Safari a besoin du bon type pour lire un fichier : on le précise d'après l'extension (sans copier le fichier) */
+const playable=f=>{const m=mime[(f.name.split('.').pop()||'').toLowerCase()];return m&&m.startsWith('audio/')&&f.type!==m?new Blob([f],{type:m}):f};
 
 /* Messages */
 let noteT=0,stallT=0;
@@ -326,7 +331,7 @@ async function mp4meta(f){
   for(const it of kids(node.s,node.e)){
    const d=kids(it.s,it.e).find(x=>x.ty==='data');if(!d)continue;
    const kind=moov.getUint32(d.s)&0xffffff,bytes=new Uint8Array(moov.buffer,moov.byteOffset+d.s+8,d.e-d.s-8);
-   if(it.ty==='covr'&&!out.cover)out.cover=new Blob([bytes.slice()],{type:kind===14?'image/png':'image/jpeg'});
+   if(it.ty==='covr'&&!out.cover){const c=bytes.slice(),ty=c[0]===0xff&&c[1]===0xd8?'image/jpeg':c[0]===0x89&&c[1]===0x50?'image/png':c[0]===0x47&&c[1]===0x49?'image/gif':'';if(ty)out.cover=new Blob([c],{type:ty})}
    else if(it.ty==='\xa9alb')out.alb=td.decode(bytes).trim();
    else if(it.ty==='\xa9nam')out.nam=td.decode(bytes).trim();
    else if(it.ty==='\xa9ART'||(it.ty==='aART'&&!out.art))out.art=td.decode(bytes).trim();
@@ -347,7 +352,7 @@ const coverBg=t=>{const h=hue(t);return `linear-gradient(150deg,hsl(${h} 70% 56%
 function drawCover(){
  const c=$('cover'),t=book?titleOf(book):'Votre livre';
  c.style.background=coverBg(t);
- c.innerHTML=book&&book.coverUrl?`<img alt="Pochette" src="${book.coverUrl}">`:
+ c.innerHTML=book&&book.coverUrl?`<img alt="Pochette" src="${book.coverUrl}" data-cv="${esc(book.id)}">`:
  `<svg viewBox="0 0 60 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 20v0M12 14v12M20 6v28M28 12v16M36 2v36M44 10v20M52 16v8"/></svg><b>${esc(t)}</b><small>${book?(book.artist?esc(book.artist):tracks.length>1?tracks.length+' chapitres':'Livre audio'):'Livre audio'}</small>`;
 }
 
@@ -418,7 +423,7 @@ async function probe(){
  if(probing)return;probing=true;
  for(const b of books)for(const t of b.tracks){
   if(t.dur||!t.file)continue;
-  t.dur=await new Promise(r=>{const x=new Audio(),u=URL.createObjectURL(t.file);const done=v=>{URL.revokeObjectURL(u);r(v)};x.preload='metadata';x.onloadedmetadata=()=>done(isFinite(x.duration)?x.duration:0);x.onerror=()=>done(0);x.src=u});
+  t.dur=await new Promise(r=>{const x=new Audio(),u=URL.createObjectURL(playable(t.file));const done=v=>{URL.revokeObjectURL(u);r(v)};x.preload='metadata';x.onloadedmetadata=()=>done(isFinite(x.duration)?x.duration:0);x.onerror=()=>done(0);x.src=u});
   pos[t.key]={t:pos[t.key]?.t||0,d:t.dur};
   render();
  }
@@ -434,7 +439,7 @@ async function readMeta(){
   const mt=b.tracks.length===1?(m.alb||m.nam):(m.alb||'');
   if(mt){b.mt=mt;bm(b.id).mt=mt}
   if(m.art){b.artist=m.art;bm(b.id).ar=m.art}
-  if(m.cover&&!b.cover)setBookCover(b,m.cover);
+  if(m.cover&&!b.cover&&!b.coverBad)setBookCover(b,m.cover);
   saveMeta();if(b===book){drawCover();media()}render();
  }
  reading=false;
@@ -497,6 +502,9 @@ async function connectDb(){
  }catch(e){}
 }
 
+/* Pochette illisible : on revient à la pochette dessinée */
+addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.dataset&&im.dataset.cv){const b=books.find(x=>x.id===im.dataset.cv);if(b&&b.coverUrl){b.coverBad=true;setBookCover(b,null);drawCover();render()}}},true);
+
 /* Livres */
 function openBook(b,play){
  if(!b)return;
@@ -511,7 +519,7 @@ function stats(b){
  for(const t of b.tracks){const d=t.dur||pos[t.key]?.d||0,x=t===curTrack&&url?(a.currentTime||pos[t.key]?.t||0):(pos[t.key]?.t||0);total+=d;done+=Math.min(d,x)}
  return {total,done,pc:total?done/total*100:0};
 }
-const num=b=>{for(const s of[b.tracks[0]?.fname||'',titleOf(b)]){const m=s.match(/(?:^|[^a-zà-ÿ])(?:book|tome|livre|vol(?:ume)?|t|n°|no\.?|#)\s*\.?\s*(\d+(?:[.,]\d+)?)/i)||s.match(/^\s*(\d+(?:[.,]\d+)?)(?!\d)/);if(m)return parseFloat(m[1].replace(',','.'))}return Infinity};
+const num=b=>{for(const s of[b.tracks[0]?.fname||'',titleOf(b)]){const m=s.match(/(?:^|[^a-zà-ÿ])(?:book|tome|livre|vol(?:ume)?|t|n°|no\.?|#)\s*\.?\s*(\d+(?:[.,]\d+)?)/i)||s.match(/[\[(][^\])]*?(\d+(?:[.,]\d+)?)\s*[\])]/)||s.match(/^\s*(\d+(?:[.,]\d+)?)(?!\d)/);if(m)return parseFloat(m[1].replace(',','.'))}return Infinity};
 const byName=(x,y)=>cmp(x.tracks[0]?.fname||'',y.tracks[0]?.fname||'');
 const stage=b=>{const p=stats(b).pc;return p>=99?2:p>0?0:1};
 const sorters={
@@ -545,7 +553,7 @@ function load(i,play,at){
   if(play)askFile();
   return;
  }
- url=URL.createObjectURL(t.file);a.src=url;
+ url=URL.createObjectURL(playable(t.file));a.src=url;
  a.addEventListener('loadedmetadata',()=>{
   if(isFinite(a.duration)){t.dur=a.duration}
   let s=at??pos[t.key]?.t??0;if(s>=(t.dur||Infinity)-2)s=0;
@@ -584,7 +592,7 @@ a.addEventListener('ended',()=>{
  if(sleepMode==='ch'){stopSleep();setPlayIcon();render();note('Minuterie : lecture arrêtée à la fin du chapitre.');return}
  if(cur<tracks.length-1)load(cur+1,true,0);else{render();note('Fin de « '+titleOf(book)+' ».')}
 });
-a.addEventListener('error',()=>{if(a.src)note(a.error&&a.error.code===2?'Le téléphone n\'arrive pas à lire « '+(curTrack?.fname||'ce fichier')+' ». S\'il vient de Google Drive, copiez-le d\'abord dans « Sur mon iPhone » avec l\'appli Fichiers, puis rajoutez-le.':'Ce fichier ne peut pas être lu par ce navigateur.')});
+a.addEventListener('error',()=>{if(a.src)note(a.error&&a.error.code===2?'Le téléphone n\'arrive pas à lire « '+(curTrack?.fname||'ce fichier')+' ». S\'il vient de Google Drive, copiez-le d\'abord dans « Sur mon iPhone » avec l\'appli Fichiers, puis rajoutez-le.':'« '+(curTrack?.fname||'Ce fichier')+' » ne peut pas être lu par ce navigateur (erreur '+(a.error?a.error.code:'?')+(curTrack?.file?.type?', type '+curTrack.file.type:'')+').')});
 
 seek.addEventListener('input',()=>{dragging=true;const d=+seek.max||1;seek.style.setProperty('--p',(seek.value/d*100)+'%');tick()});
 seek.addEventListener('change',()=>{dragging=false;if(cur>=0){if(url)a.currentTime=+seek.value;else{pos[curTrack.key]={t:+seek.value,d:curTrack.dur,u:Date.now()};queueSync(true)}}tick();savePos(true)});
@@ -626,7 +634,7 @@ function render(){
  $('libCount').textContent=books.length+' livre'+(books.length>1?'s':'');
  $('lib').innerHTML=sorted().map(b=>{
   const s=stats(b),t=titleOf(b),on=b===book,ms=b.tracks.some(x=>!x.file),st=(ms?'À rajouter · ':'')+(s.pc>=99?'Terminé':s.pc>0?Math.round(s.pc)+' % · '+hrs(s.total-s.done)+' restantes':s.total?hrs(s.total):'…');
-  return `<li class="bk${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-open="${esc(b.id)}"><span class="mini" style="background:${coverBg(t)}">${b.coverUrl?`<img alt="" src="${b.coverUrl}">`:`<span>${esc(t)}</span>`}</span><span class="bt">${esc(t)}</span><span class="bs">${on?(a.paused?'Ouvert · ':'En écoute · '):''}${b.artist?esc(b.artist)+' · ':''}${st}</span><span class="bb"><i style="width:${Math.min(100,s.pc)}%"></i></span></button><button class="x" type="button" data-delbook="${esc(b.id)}" aria-label="Retirer ${esc(t)}">×</button></li>`}).join('');
+  return `<li class="bk${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-open="${esc(b.id)}"><span class="mini" style="background:${coverBg(t)}">${b.coverUrl?`<img alt="" src="${b.coverUrl}" data-cv="${esc(b.id)}">`:`<span>${esc(t)}</span>`}</span><span class="bt">${esc(t)}</span><span class="bs">${on?(a.paused?'Ouvert · ':'En écoute · '):''}${b.artist?esc(b.artist)+' · ':''}${st}</span><span class="bb"><i style="width:${Math.min(100,s.pc)}%"></i></span></button><button class="x" type="button" data-delbook="${esc(b.id)}" aria-label="Retirer ${esc(t)}">×</button></li>`}).join('');
  $('tracks').innerHTML=tracks.map((t,i)=>{
   const p=pos[t.key],d=t.dur||p?.d||0,tt=i===cur?(a.currentTime||p?.t||0):(p?.t||0),done=d&&tt>=d-2;
   return `<li class="row${i===cur?' on':''}${done&&i!==cur?' done':''}" data-i="${i}"><span class="n">${i+1}</span><span class="t" title="${esc(t.fname)}">${esc(t.name)}</span><span class="d">${done&&i!==cur?'Écouté':d?fmt(d):'…'}</span><button class="x" type="button" data-rm="${i}" aria-label="Retirer ${esc(t.name)}">×</button><div class="bar"><i style="width:${d?Math.min(100,tt/d*100):0}%"></i></div></li>`}).join('');
@@ -746,6 +754,6 @@ drawCover();render();setPlayIcon();showTab(LS.get('tab','T'));
 })();
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
 </body>
 </html>
