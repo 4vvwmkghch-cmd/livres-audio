@@ -316,7 +316,7 @@ body.hasmini #note{bottom:calc(env(safe-area-inset-bottom) + 156px)}
 <div class="as" id="as" hidden><div class="asb"><div class="asg" id="asItems"></div><button class="asc" id="asCancel" type="button">Annuler</button></div></div>
 <p id="note" role="status" hidden></p>
 <div class="dropov" id="drop">Déposez vos fichiers</div>
-<input id="pick" type="file" multiple hidden>
+<input id="pick" type="file" multiple hidden><input id="pickCover" type="file" accept="image/*" hidden>
 <audio id="a" preload="metadata"></audio>
 
 <script>
@@ -415,16 +415,69 @@ async function mp4meta(f){
   }
   if(!moov)return null;
   const kids=(s,e)=>{const r=[];while(s+8<=e){const sz=moov.getUint32(s);if(sz<8||s+sz>e)break;r.push({ty:s4(moov,s+4),s:s+8,e:s+sz});s+=sz}return r};
-  let node={s:0,e:moov.byteLength};
-  for(const p of['udta','meta','ilst']){const k=kids(node.s,node.e).find(x=>x.ty===p);if(!k)return null;node=p==='meta'?{s:k.s+4,e:k.e}:k}
+  const metaKids=k=>moov.getUint32(k.s)===0?{s:k.s+4,e:k.e}:k;
+  const findIlst=(n,d)=>{for(const k of kids(n.s,n.e)){if(k.ty==='ilst')return k;if(d<4&&['udta','meta','trak'].includes(k.ty)){const r=findIlst(k.ty==='meta'?metaKids(k):k,d+1);if(r)return r}}return null};
+  const node=findIlst({s:0,e:moov.byteLength},0)||{s:0,e:0};
   const out={},td=new TextDecoder();
   for(const it of kids(node.s,node.e)){
    const d=kids(it.s,it.e).find(x=>x.ty==='data');if(!d)continue;
    const kind=moov.getUint32(d.s)&0xffffff,bytes=new Uint8Array(moov.buffer,moov.byteOffset+d.s+8,d.e-d.s-8);
-   if(it.ty==='covr'&&!out.cover){const c=bytes.slice(),ty=c[0]===0xff&&c[1]===0xd8?'image/jpeg':c[0]===0x89&&c[1]===0x50?'image/png':c[0]===0x47&&c[1]===0x49?'image/gif':'';if(ty)out.cover=new Blob([c],{type:ty})}
+   if(it.ty==='covr'&&!out.cover)out.cover=imgBlob(bytes);
    else if(it.ty==='\xa9alb')out.alb=td.decode(bytes).trim();
    else if(it.ty==='\xa9nam')out.nam=td.decode(bytes).trim();
    else if(it.ty==='\xa9ART'||(it.ty==='aART'&&!out.art))out.art=td.decode(bytes).trim();
+  }
+  const ud=kids(0,moov.byteLength).find(x=>x.ty==='udta');
+  if(ud)for(const k of kids(ud.s,ud.e)){if(k.e-k.s<4)continue;const l=moov.getUint16(k.s);if(l<=0||k.s+4+l>k.e)continue;const v=td.decode(new Uint8Array(moov.buffer,moov.byteOffset+k.s+4,l)).trim();if(k.ty==='\xa9alb'&&!out.alb)out.alb=v;else if(k.ty==='\xa9nam'&&!out.nam)out.nam=v;else if(k.ty==='\xa9ART'&&!out.art)out.art=v}
+  if(!out.cover){const u=new Uint8Array(moov.buffer,moov.byteOffset,moov.byteLength);for(let i=4;i+16<u.length&&!out.cover;i++)if(u[i]===0x63&&u[i+1]===0x6f&&u[i+2]===0x76&&u[i+3]===0x72&&u[i+8]===0x64&&u[i+9]===0x61&&u[i+10]===0x74&&u[i+11]===0x61){const e=Math.min(u.length,i-4+moov.getUint32(i-4));if(e>i+20)out.cover=imgBlob(u.subarray(i+20,e))}}
+  return out;
+ }catch{return null}
+}
+/* Type d'image reconnu par ses premiers octets */
+const sniff=c=>c[0]===0xff&&c[1]===0xd8?'image/jpeg':c[0]===0x89&&c[1]===0x50?'image/png':c[0]===0x47&&c[1]===0x49?'image/gif':c[0]===0x52&&c[1]===0x49&&c[8]===0x57&&c[9]===0x45?'image/webp':c[0]===0x42&&c[1]===0x4d?'image/bmp':'';
+const imgBlob=c=>{let t=sniff(c);if(!t){for(let i=1;i<Math.min(64,c.length-2);i++)if(c[i]===0xff&&c[i+1]===0xd8&&c[i+2]===0xff){c=c.subarray(i);t='image/jpeg';break}}return t?new Blob([c.slice()],{type:t}):null};
+/* Titre, auteur et pochette des MP3 (balises ID3) */
+async function id3meta(f){
+ try{
+  let h=await rd(f,0,10);
+  if(s4(h,0).slice(0,3)!=='ID3')return null;
+  const ver=h.getUint8(3),fl=h.getUint8(5),ss=(v,o)=>(v.getUint8(o)&127)<<21|(v.getUint8(o+1)&127)<<14|(v.getUint8(o+2)&127)<<7|(v.getUint8(o+3)&127);
+  const size=ss(h,6);if(size>60e6)return null;
+  let u=new Uint8Array(await f.slice(10,10+size).arrayBuffer());
+  if(fl&0x80&&ver<4){const o=[];for(let i=0;i<u.length;i++){o.push(u[i]);if(u[i]===255&&u[i+1]===0)i++}u=new Uint8Array(o)}
+  const v=new DataView(u.buffer,u.byteOffset,u.byteLength);
+  let p=0;if(fl&0x40)p=ver===4?ss(v,0):v.getUint32(0)+4;
+  const dec=(e,b)=>{try{if(e===0)return Array.from(b,x=>String.fromCharCode(x)).join('');if(e===3)return new TextDecoder().decode(b);if(e===2)return new TextDecoder('utf-16be').decode(b);if(b[0]===0xfe&&b[1]===0xff)return new TextDecoder('utf-16be').decode(b.subarray(2));return new TextDecoder('utf-16le').decode(b[0]===0xff&&b[1]===0xfe?b.subarray(2):b)}catch{return ''}};
+  const txt=b=>dec(b[0],b.subarray(1)).replace(/\0+$/,'').split('\0')[0].trim();
+  const endStr=(b,i,e)=>{if(e===1||e===2){while(i+1<b.length&&!(b[i]===0&&b[i+1]===0))i+=2;return i+2}while(i<b.length&&b[i]!==0)i++;return i+1};
+  const out={},n=ver===2?3:4,hl=ver===2?6:10,pics=[];
+  while(p+hl<=u.length){
+   const id=String.fromCharCode(...u.subarray(p,p+n));if(!/^[A-Z0-9]+$/.test(id))break;
+   const sz=ver===2?u[p+3]<<16|u[p+4]<<8|u[p+5]:ver===4?ss(v,p+4):v.getUint32(p+4);
+   if(sz<=0||p+hl+sz>u.length)break;
+   let b=u.subarray(p+hl,p+hl+sz);
+   if(ver===4&&(u[p+9]&1))b=b.subarray(4);
+   if(id==='TALB'||id==='TAL')out.alb=txt(b);
+   else if(id==='TIT2'||id==='TT2')out.nam=txt(b);
+   else if(id==='TPE1'||id==='TP1')out.art=out.art||txt(b);
+   else if((id==='TPE2'||id==='TP2')&&!out.art)out.art=txt(b);
+   else if(id==='APIC'||id==='PIC'){const e=b[0];let i=1;if(id==='PIC')i=4;else{while(i<b.length&&b[i]!==0)i++;i++}const ty=b[i];i=endStr(b,i+1,e);const c=imgBlob(b.subarray(i));if(c)pics.push({ty,c})}
+   p+=hl+sz;
+  }
+  if(pics.length)out.cover=(pics.find(x=>x.ty===3)||pics[0]).c;
+  return out;
+ }catch{return null}
+}
+/* Titre, auteur et pochette des FLAC */
+async function flacmeta(f){
+ try{
+  let h=await rd(f,0,4);if(s4(h,0)!=='fLaC')return null;
+  let o=4;const out={};
+  for(let n=0;n<64&&o+4<=f.size;n++){
+   h=await rd(f,o,o+4);const t=h.getUint8(0),len=h.getUint32(0)&0xffffff;
+   if((t&127)===6&&!out.cover&&len<60e6){const b=await rd(f,o+4,o+4+len);let i=4;i+=4+b.getUint32(i);i+=4+b.getUint32(i);i+=16;const dl=b.getUint32(i);out.cover=imgBlob(new Uint8Array(b.buffer,i+4,dl))}
+   if((t&127)===4&&len<4e6){const b=await rd(f,o+4,o+4+len),td=new TextDecoder();let i=4+b.getUint32(0,true);const c=b.getUint32(i,true);i+=4;for(let k=0;k<c&&i<len;k++){const l=b.getUint32(i,true),s=td.decode(new Uint8Array(b.buffer,i+4,l));i+=4+l;const [key,...r]=s.split('='),val=r.join('=').trim(),K=key.toUpperCase();if(K==='ALBUM')out.alb=val;else if(K==='TITLE')out.nam=val;else if(K==='ARTIST'&&!out.art)out.art=val;else if(K==='ALBUMARTIST')out.art=out.art||val}}
+   if(t&128)break;o+=4+len;
   }
   return out;
  }catch{return null}
@@ -518,8 +571,7 @@ async function readMeta(){
  if(reading)return;reading=true;
  for(const b of books){
   const t=b.tracks[0];if(b.metaDone||!t||!t.file)continue;b.metaDone=true;
-  if(!/\.(m4b|m4a|mp4|aac)$/i.test(t.fname))continue;
-  const m=await mp4meta(t.file);if(!m)continue;
+  const m=/\.(m4b|m4a|mp4|aac|3gp)$/i.test(t.fname)?await mp4meta(t.file):/\.flac$/i.test(t.fname)?await flacmeta(t.file):await id3meta(t.file);if(!m)continue;
   const mt=b.tracks.length===1?(m.alb||m.nam):(m.alb||'');
   if(mt){b.mt=mt;bm(b.id).mt=mt}
   if(m.art){b.artist=m.art;bm(b.id).ar=m.art}
@@ -815,10 +867,15 @@ function setAll(b,full){
   if(b===book&&url){a.currentTime=full?Math.max(0,(a.duration||0)-1):0;if(!full&&cur!==0)load(0,false,0)}render()};
  if(b===book&&!a.paused){a.pause();setTimeout(apply,60)}else apply();
 }
+let coverFor=null;
+$('pickCover').onchange=async()=>{const f=$('pickCover').files[0],b=coverFor;coverFor=null;if(!f||!b)return;
+ b.coverBad=false;setBookCover(b,f);if(b===book)drawCover();render();if(b===book)media();
+ try{await idb('readwrite',st=>st.put({id:'cover:'+b.id,file:f,book:b.id,auto:b.auto}));note('Pochette enregistrée pour « '+titleOf(b)+' ».')}catch{note('Pochette affichée, mais le navigateur n\'a pas pu la garder.')}};
 function bookMenu(b){
  if(!b)return;
  sheetMenu(titleOf(b),[
   {label:book===b&&!a.paused?'Mettre en pause':'Écouter',bold:true,fn:()=>{if(book===b&&!a.paused){a.pause();return}openBook(b,true);if(curTrack&&curTrack.file)openSheet()}},
+  {label:b.cover?'Changer la pochette…':'Choisir une pochette…',fn:()=>{coverFor=b;$('pickCover').value='';$('pickCover').click()}},
   {label:'Renommer…',fn:()=>sheetMenu('Renommer « '+titleOf(b)+' »',[{input:true,value:titleOf(b),label:'Enregistrer',fn:v=>{bm(b.id).title=(v||'').trim();saveMeta();drawCover();render();media()}}])},
   stats(b).pc>=99?{label:'Recommencer depuis le début',fn:()=>setAll(b,false)}:{label:'Marquer comme terminé',fn:()=>setAll(b,true)},
   {label:'Retirer de la bibliothèque',danger:true,fn:()=>sheetMenu('Retirer « '+titleOf(b)+' » ? Votre position est gardée si vous le rajoutez.',[{label:'Retirer',danger:true,fn:()=>removeBook(b)}])}
