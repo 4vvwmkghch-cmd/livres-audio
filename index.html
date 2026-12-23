@@ -252,6 +252,38 @@ body.vid #cover{display:none}
 .ah:first-child{margin-top:0}
 .ah h3{margin:0;font-family:var(--serif);font-size:24px;line-height:1.15}
 .ver{text-align:center;color:var(--mut);font-size:13px;margin:28px 0 0}
+/* Page d'une série */
+.sht{display:block;font-size:16px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh .brow{margin-top:4px}
+.back{all:unset;cursor:pointer;color:var(--acct);font-size:17px;min-height:44px;display:inline-flex;align-items:center;gap:2px;margin-top:calc(env(safe-area-inset-top) + 8px)}
+.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.back:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.shw{display:flex;gap:16px;align-items:flex-end;margin:8px 0 16px}
+.shw .mc{width:clamp(120px,36vw,180px);flex:none}
+.shw .ct{font-size:18px}
+.shi{min-width:0;flex:1}
+.shi h1{margin:0 0 4px;font-size:32px;line-height:1.05}
+#shSub{margin:0 0 12px;color:var(--mut);font-size:15px}
+#shPlay{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 20px}
+#shPlay[hidden]{display:none}
+#shPlay svg{width:18px;height:18px;fill:currentColor;flex:none}
+#shPlayTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-left))) 16px;padding:2px max(16px,env(safe-area-inset-left))}
+.seas::-webkit-scrollbar{display:none}
+.sea{flex:none;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--bg2);color:var(--ink);font-size:16px;font-weight:600}
+.sea[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.seah{font-family:var(--serif);font-size:24px;margin:0 0 4px}
+.eps{list-style:none;margin:0;padding:0}
+.ep button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:6px;width:100%;min-height:60px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ep button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:8px}
+.ep .n{position:relative;display:grid;place-items:center;height:32px;font-weight:700;font-size:17px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ep .n .eq{position:static;background:var(--acc)}
+.ep .t{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep .d{color:var(--mut);font-size:15px;white-space:nowrap}
+.ep .bb{grid-column:2/4;margin:0}
+.ep.on .t,.ep.on .n{color:var(--acct)}
+.ep.done .t{color:var(--mut)}
+.ep.missing .t{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -273,7 +305,7 @@ body.vid #cover{display:none}
    </div>
   </div>
   <div id="shelves"></div>
-  <p class="ver">Version 11</p>
+  <p class="ver">Version 12</p>
  </section>
  <section id="vLib" hidden>
   <div class="pad">
@@ -285,6 +317,7 @@ body.vid #cover{display:none}
  </section>
  <section id="vTV" hidden>
   <div class="pad">
+  <div id="tvList">
    <div class="lt"><h1>Séries</h1><div class="ha"><label class="rb" for="pick" aria-label="Ajouter des épisodes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label></div></div>
    <div class="empty" id="tvEmpty">
     <svg class="art" viewBox="0 0 240 150" aria-hidden="true"><rect x="40" y="22" width="160" height="100" rx="12" fill="#2b3046"/><rect x="50" y="32" width="140" height="80" rx="6" fill="#4a7bd8"/><path d="M110 56v32l28-16z" fill="#fff"/><path d="M100 132h40" stroke="#2b3046" stroke-width="8" stroke-linecap="round"/></svg>
@@ -293,7 +326,16 @@ body.vid #cover{display:none}
     <p class="tip">Les vidéos prennent beaucoup de place sur le téléphone. Un MKV est préparé la première fois qu'on le lance (quelques secondes), sans prendre de place en plus. Les fichiers AVI ne se lisent pas sur iPhone.</p>
     <div class="acts"><label class="btn" for="pick">Choisir des vidéos</label></div>
    </div>
-   <ul class="tvgrid" id="tvl"></ul>
+   <ul class="grid" id="tvl"></ul>
+  </div>
+  <div id="tvShow" hidden>
+   <button class="back" id="tvBack" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Séries</button>
+   <div class="shw"><span class="mc" id="shCover"></span><div class="shi"><h1 id="shTitle"></h1><p id="shSub"></p></div></div>
+   <button class="btn" id="shPlay" type="button"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><span id="shPlayTxt">Regarder</span></button>
+   <div class="seas" id="shSeasons" role="tablist" aria-label="Saisons"></div>
+   <h2 class="seah" id="shSeason"></h2>
+   <ol class="eps" id="shEps"></ol>
+  </div>
   </div>
  </section>
  <section id="vMarks" hidden>
@@ -857,9 +899,9 @@ function renderHome(){
  if(lb.length>2)sh.push(['Ajoutés récemment','Les derniers livres arrivés dans votre bibliothèque.',[...lb].sort((x,y)=>(bm(y.id).added||0)-(bm(x.id).added||0)).slice(0,12),'ajout']);
  const fin=by(b=>st(b)>=99);
  if(fin.length)sh.push(['Terminés','Les livres que vous avez fini d\'écouter.',fin,'prog']);
- const tv=books.filter(isV).sort((x,y)=>(bm(y.id).played||0)-(bm(x.id).played||0)||cmp(titleOf(x),titleOf(y)));
+ const tv=shows().sort((x,y)=>Math.max(...y.seasons.map(b=>bm(b.id).played||0))-Math.max(...x.seasons.map(b=>bm(b.id).played||0)));
  if(tv.length)sh.splice(Math.min(1,sh.length),0,['Séries','Vos épisodes, saison par saison.',tv,'tv']);
- $('shelves').innerHTML=sh.map(([h,p,list,sort])=>`<section class="shelf"><div class="pad"><div class="shtop"><button class="shh" type="button" ${sort==='tv'?'data-gotab="T"':`data-sort="${sort}"`}><h2>${esc(h)}</h2>${CHEV}</button>${NAVS}</div><p class="shp">${esc(p)}</p></div><ul class="rail${sort==='tv'?' wide':''}">${list.map(sort==='tv'?tvcard:card).join('')}</ul></section>`).join('');
+ $('shelves').innerHTML=sh.map(([h,p,list,sort])=>`<section class="shelf"><div class="pad"><div class="shtop"><button class="shh" type="button" ${sort==='tv'?'data-gotab="T"':`data-sort="${sort}"`}><h2>${esc(h)}</h2>${CHEV}</button>${NAVS}</div><p class="shp">${esc(p)}</p></div><ul class="rail">${list.map(sort==='tv'?showCard:card).join('')}</ul></section>`).join('');
 }
 function renderSearch(){
  const raw=$('q').value.trim(),norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),nq=norm(raw);
@@ -1194,11 +1236,6 @@ function tvcard(b){
  const sub=ms?'À rajouter':on&&!a.paused?'En lecture':s.pc>=99?'Vue en entier':n+' épisode'+(n>1?'s':'')+(s.pc>0?' · '+Math.round(s.pc)+' %':'');
  return `<li class="tv${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-open="${esc(b.id)}" aria-label="Regarder ${esc(t)}"><span class="th" style="background:${coverBg(t)}">${b.coverUrl?imgOf(b):`<span class="ct">${esc(t)}</span>`}${on&&!a.paused?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>':''}</span></button><span class="tvr"><span class="tvt"><b>${esc(t)}</b><small>${esc(sub)}</small></span><button class="dots" type="button" data-menu="${esc(b.id)}" aria-label="Options pour ${esc(t)}">${DOTS}</button></span>${s.pc>0&&s.pc<99&&!ms?`<span class="bb"><i style="width:${s.pc}%"></i></span>`:''}</li>`;
 }
-function renderTV(){
- const tv=books.filter(isV).sort((x,y)=>cmp(titleOf(x),titleOf(y)));
- $('tvl').innerHTML=tv.map(tvcard).join('');
- $('tvEmpty').hidden=tv.length>0;
-}
 function applyKind(){
  const v=isV(book);document.body.classList.toggle('vid',v);
  $('chaps').querySelector('h3').textContent=v?'Épisodes':'Chapitres';
@@ -1210,6 +1247,71 @@ function applyKind(){
 $('fs').onclick=()=>{try{if(a.webkitEnterFullscreen)a.webkitEnterFullscreen();else if(a.requestFullscreen)a.requestFullscreen()}catch{}};
 $('v').addEventListener('click',()=>{if(a===$('v'))toggle()});
 $('tvl').addEventListener('click',onCards);
+/* Séries : une pochette par série, puis ses saisons et ses épisodes */
+const showKey=b=>{const m=String(b.id).match(/^v:(.*)\|(\d+)$/);return m?'s:'+m[1]:'b:'+b.id};
+const seasonNo=b=>{const m=String(b.id).match(/\|(\d+)$/);return m?+m[1]:0};
+const showTitle=b=>titleOf(b).replace(/\s*·\s*Saison\s*\d+\s*$/i,'')||titleOf(b);
+function shows(){const m=new Map();
+ for(const b of books.filter(isV)){const k=showKey(b);if(!m.has(k))m.set(k,{k,title:showTitle(b),seasons:[]});m.get(k).seasons.push(b)}
+ for(const s of m.values())s.seasons.sort((x,y)=>seasonNo(x)-seasonNo(y)||cmp(titleOf(x),titleOf(y)));
+ return[...m.values()].sort((x,y)=>cmp(x.title,y.title))}
+const epDone=(t,live)=>{const p=pos[t.key],d=t.dur||p?.d||0,x=live??(p?.t||0);return{d,x,done:d>0&&x>=Math.max(d*.97,d-60)}};
+function showCard(s){
+ const b=s.seasons.find(x=>x.coverUrl)||s.seasons[0],t=s.title,on=s.seasons.includes(book),ms=s.seasons.some(x=>x.tracks.some(y=>!y.file)),eps=s.seasons.reduce((n,x)=>n+x.tracks.length,0);
+ const tag=ms?'À rajouter':on&&!a.paused?'En lecture':s.seasons.length>1?s.seasons.length+' saisons':eps+' épisode'+(eps>1?'s':'');
+ return `<li class="bk sh${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-show="${esc(s.k)}" aria-label="Ouvrir ${esc(t)}"><span class="mc" style="background:${coverBg(t)}">${b.coverUrl?imgOf(b):`<span class="ct">${esc(t)}</span>`}${on&&!a.paused?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>':''}</span></button><b class="sht">${esc(t)}</b><span class="brow"><span class="tag">${tag}</span><button class="dots" type="button" data-showmenu="${esc(s.k)}" aria-label="Options pour ${esc(t)}">${DOTS}</button></span></li>`;
+}
+let tvSel=null,tvSea=null;
+function nextEp(se){
+ if(se===book&&cur>=0&&!epDone(curTrack,url?a.currentTime:null).done)return cur;
+ const last=se.tracks.findIndex(t=>t.key===bm(se.id).last);
+ if(last>=0&&!epDone(se.tracks[last]).done)return last;
+ const i=se.tracks.findIndex((t,k)=>k>last&&!epDone(t).done);return i>=0?i:se.tracks.findIndex(t=>!epDone(t).done)>=0?se.tracks.findIndex(t=>!epDone(t).done):0;
+}
+const epNum=(t,i)=>{const e=epInfo(t.fname);return e?e.ep:i+1};
+const epTitle=t=>{const e=epInfo(t.fname);return e?(e.title||'Épisode '+e.ep):t.name};
+function renderTV(){
+ const all=shows();
+ $('tvl').innerHTML=all.map(showCard).join('');$('tvEmpty').hidden=all.length>0;
+ const s=tvSel&&all.find(x=>x.k===tvSel);
+ $('tvList').hidden=!!s;$('tvShow').hidden=!s;
+ if(!s){tvSel=null;return}
+ const se=s.seasons.find(x=>x.id===tvSea)||s.seasons.find(x=>x===book)||s.seasons[0];tvSea=se.id;
+ const cb=se.coverUrl?se:s.seasons.find(x=>x.coverUrl)||se;
+ $('shCover').style.background=coverBg(s.title);$('shCover').innerHTML=cb.coverUrl?imgOf(cb):`<span class="ct">${esc(s.title)}</span>`;
+ $('shTitle').textContent=s.title;
+ const eps=s.seasons.reduce((n,x)=>n+x.tracks.length,0);
+ $('shSub').textContent=(s.seasons.length>1?s.seasons.length+' saisons · ':'')+eps+' épisode'+(eps>1?'s':'');
+ $('shSeasons').hidden=s.seasons.length<2;
+ $('shSeasons').innerHTML=s.seasons.map(x=>`<button class="sea" type="button" role="tab" aria-selected="${x===se}" data-sea="${esc(x.id)}">${seasonNo(x)?'Saison '+seasonNo(x):esc(titleOf(x))}</button>`).join('');
+ const ni=nextEp(se),nt=se.tracks[ni],np=nt?epDone(nt,se===book&&ni===cur&&url?a.currentTime:null):null;
+ $('shPlay').hidden=!nt;
+ if(nt)$('shPlayTxt').textContent=(se===book&&ni===cur&&!a.paused?'En lecture':np.x>5?'Reprendre':'Regarder')+' · Épisode '+epNum(nt,ni);
+ $('shSeason').textContent=seasonNo(se)?'Saison '+seasonNo(se):titleOf(se);
+ $('shEps').innerHTML=se.tracks.map((t,i)=>{const live=se===book&&i===cur&&url?a.currentTime:null,e=epDone(t,live),on=se===book&&i===cur,pc=e.d?Math.min(100,e.x/e.d*100):0;
+  return `<li class="ep${on?' on':''}${e.done?' done':''}${t.file?'':' missing'}"><button type="button" data-ep="${i}"><span class="n">${on&&!a.paused?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>':epNum(t,i)}</span><span class="t">${esc(epTitle(t))}</span><span class="d">${!t.file?'À rajouter':e.done?'Vu ✓':e.d?(e.x>5?Math.max(1,Math.round((e.d-e.x)/60))+' min restantes':Math.max(1,Math.round(e.d/60))+' min'):''}</span>${pc>0&&!e.done?`<span class="bb"><i style="width:${pc}%"></i></span>`:''}</button></li>`}).join('');
+}
+function openShow(k,seasonId){tvSel=k;tvSea=seasonId||null;showTab('T');renderTV();scrollTo(0,0)}
+function playEp(se,i){
+ const t=se.tracks[i];if(!t)return;
+ if(!t.file){if(book!==se){bm(se.id).last=t.key;openBook(se,false)}else load(i,false);askFile();return}
+ if(book!==se){bm(se.id).last=t.key;openBook(se,true)}
+ else if(i!==cur||!url)load(i,true,i!==cur?undefined:null);
+ else if(a.paused)toggle();
+ openSheet();
+}
+function showMenu(k){const s=shows().find(x=>x.k===k);if(!s)return;
+ sheetMenu(s.title,[
+  {label:'Ouvrir',bold:true,fn:()=>openShow(k)},
+  {label:'Choisir une pochette…',fn:()=>{coverFor=s.seasons;$('pickCover').value='';$('pickCover').click()}},
+  {label:'Retirer la série',danger:true,fn:()=>sheetMenu('Retirer « '+s.title+' » ? Vos positions sont gardées si vous la rajoutez.',[{label:'Retirer',danger:true,fn:async()=>{for(const b of s.seasons)await removeBook(b);tvSel=null;render()}}])}
+ ]);
+}
+$('tvBack').onclick=()=>{tvSel=null;renderTV();scrollTo(0,0)};
+$('shSeasons').onclick=e=>{const x=e.target.closest('[data-sea]');if(x){tvSea=x.dataset.sea;renderTV()}};
+$('shEps').onclick=e=>{const x=e.target.closest('[data-ep]');if(!x)return;const se=books.find(b=>b.id===tvSea);if(se)playEp(se,+x.dataset.ep)};
+$('shPlay').onclick=()=>{const se=books.find(b=>b.id===tvSea);if(se)playEp(se,nextEp(se))};
+
 function drawCover(){
  const c=$('cover'),t=book?titleOf(book):'Votre livre';
  c.style.background=coverBg(t);
@@ -1277,9 +1379,9 @@ function setAll(b,full){
  if(b===book&&!a.paused){a.pause();setTimeout(apply,60)}else apply();
 }
 let coverFor=null;
-$('pickCover').onchange=async()=>{const f=$('pickCover').files[0],b=coverFor;coverFor=null;if(!f||!b)return;
- b.coverBad=false;setBookCover(b,f);if(b===book)drawCover();render();if(b===book)media();
- try{await idb('readwrite',st=>st.put({id:'cover:'+b.id,file:f,book:b.id,auto:b.auto}));note('Pochette enregistrée pour « '+titleOf(b)+' ».')}catch{note('Pochette affichée, mais le navigateur n\'a pas pu la garder.')}};
+$('pickCover').onchange=async()=>{const f=$('pickCover').files[0],list=[].concat(coverFor||[]);coverFor=null;if(!f||!list.length)return;
+ for(const b of list){b.coverBad=false;setBookCover(b,f)}if(list.includes(book)){drawCover();media()}render();
+ try{await idb('readwrite',st=>{for(const b of list)st.put({id:'cover:'+b.id,file:f,book:b.id,auto:b.auto})});note('Pochette enregistrée pour « '+(isV(list[0])?showTitle(list[0]):titleOf(list[0]))+' ».')}catch{note('Pochette affichée, mais le navigateur n\'a pas pu la garder.')}};
 function bookMenu(b){
  if(!b)return;
  sheetMenu(titleOf(b),[
@@ -1313,6 +1415,8 @@ async function clearAll(){
 }
 function onCards(e){
  const nv=e.target.closest('[data-nav]');if(nv){const rail=nv.closest('.shelf').querySelector('.rail');rail.scrollBy({left:+nv.dataset.nav*rail.clientWidth*.8,behavior:reduce()?'auto':'smooth'});return}
+ const sk=e.target.closest('[data-show]');if(sk){openShow(sk.dataset.show);return}
+ const sm=e.target.closest('[data-showmenu]');if(sm){showMenu(sm.dataset.showmenu);return}
  const gt=e.target.closest('[data-gotab]');if(gt){showTab(gt.dataset.gotab);scrollTo(0,0);return}
  const so=e.target.closest('[data-sort]');if(so){sortBy=so.dataset.sort;LS.set('sort',sortBy);render();showTab('L');scrollTo(0,0);return}
 
@@ -1320,7 +1424,7 @@ function onCards(e){
  const go=e.target.closest('[data-open]');if(!go)return;
  const b=books.find(x=>x.id===go.dataset.open);if(!b)return;
  if(book===b&&curTrack&&!curTrack.file){askFile();return}
- if(isV(b)){openBook(b,false);if(curTrack&&curTrack.file){openSheet();if(a.paused&&tracks.length>1){$('chaps').hidden=false;setTimeout(()=>document.querySelector('.row.on')?.scrollIntoView({block:'center'}),50)}}else if(curTrack)askFile();return}
+ if(isV(b)){openShow(showKey(b),b.id);return}
  openBook(b,true);if(curTrack&&curTrack.file)openSheet();
 }
 for(const id of['lib','shelves','res'])$(id).addEventListener('click',onCards);
