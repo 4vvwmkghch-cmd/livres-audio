@@ -287,8 +287,8 @@ body.vid #cover{display:none}
    <div class="empty" id="tvEmpty">
     <svg class="art" viewBox="0 0 240 150" aria-hidden="true"><rect x="40" y="22" width="160" height="100" rx="12" fill="#2b3046"/><rect x="50" y="32" width="140" height="80" rx="6" fill="#4a7bd8"/><path d="M110 56v32l28-16z" fill="#fff"/><path d="M100 132h40" stroke="#2b3046" stroke-width="8" stroke-linecap="round"/></svg>
     <h3>Ajoutez vos épisodes</h3>
-    <p>Touchez + et choisissez vos vidéos (MP4, M4V ou MOV), ou un ZIP qui les contient. Les épisodes sont rangés par série et par saison, dans l'ordre, grâce aux noms du type « S07E01 ».</p>
-    <p class="tip">Les vidéos prennent beaucoup de place sur le téléphone. Les fichiers MKV et AVI ne se lisent pas sur iPhone : il faut la version MP4.</p>
+    <p>Touchez + et choisissez vos vidéos (MP4, M4V, MOV ou MKV), ou un ZIP qui les contient. Les épisodes sont rangés par série et par saison, dans l'ordre, grâce aux noms du type « S07E01 ».</p>
+    <p class="tip">Les vidéos prennent beaucoup de place sur le téléphone. Un MKV est préparé la première fois qu'on le lance (quelques secondes), sans prendre de place en plus. Les fichiers AVI ne se lisent pas sur iPhone.</p>
     <div class="acts"><label class="btn" for="pick">Choisir des vidéos</label></div>
    </div>
    <ul class="tvgrid" id="tvl"></ul>
@@ -531,7 +531,7 @@ async function flacmeta(f){
 
 /* Stockage des fichiers (IndexedDB) */
 let dbp=null;
-const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('lecteur-livres-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('lecteur-livres-audio',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'id'});if(!d.objectStoreNames.contains('mkv'))d.createObjectStore('mkv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
 async function idb(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('files',mode);const r=fn(t.objectStore('files'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 
 /* Pochettes */
@@ -616,7 +616,7 @@ async function probe(){
  if(probing)return;probing=true;
  for(const b of books)for(const t of b.tracks){
   if(t.dur||!t.file)continue;
-  t.dur=await new Promise(r=>{const x=new Audio(),u=URL.createObjectURL(playable(t.file,isV(b)));const done=v=>{URL.revokeObjectURL(u);r(v)};x.preload='metadata';x.onloadedmetadata=()=>done(isFinite(x.duration)?x.duration:0);x.onerror=()=>done(0);x.src=u});
+  t.dur=isMkv(t.fname)?await mkvInfoDur(t.file):await new Promise(r=>{const x=new Audio(),u=URL.createObjectURL(playable(t.file,isV(b)));const done=v=>{URL.revokeObjectURL(u);r(v)};x.preload='metadata';x.onloadedmetadata=()=>done(isFinite(x.duration)?x.duration:0);x.onerror=()=>done(0);x.src=u});
   pos[t.key]={t:pos[t.key]?.t||0,d:t.dur};
   render();
  }
@@ -746,18 +746,21 @@ function load(i,play,at){
   if(play)askFile();
   return;
  }
- url=URL.createObjectURL(playable(t.file,isV(book)));a.src=url;
+ const go=src=>{url=URL.createObjectURL(src);a.src=url;
  a.addEventListener('loadedmetadata',()=>{
   if(isFinite(a.duration)){t.dur=a.duration}
   let s=at??pos[t.key]?.t??0;if(s>=(t.dur||Infinity)-2)s=0;
   a.currentTime=s;a.playbackRate=speed;
   seek.max=t.dur||1;tick();
   if(play)a.play().catch(()=>{});
- },{once:true});
+ },{once:true})};
+ if(isMkv(t.fname)){a.pause();a.removeAttribute('src');a.load();prepping=t;const b0=book;mkvBlob(t,true,b0).then(bl=>{if(curTrack===t&&!url){prepping=null;go(bl)}}).catch(e=>{if(curTrack===t){prepping=null;note(mkvMsg(e))}})}
+ else go(playable(t.file,isV(book)));
  bm(book.id).last=t.key;saveMeta();LS.set('last',t.key);render();media();
 }
 function askFile(){if(!curTrack)return;note('Pour reprendre « '+titleOf(book)+' » à '+fmt(pos[curTrack.key]?.t||0)+', choisissez le fichier « '+curTrack.fname+' » (Fichiers › Sur mon iPhone). Vous pouvez sélectionner tous vos livres d\'un coup.');try{$('pick').click()}catch{}}
-function toggle(){if(!book)return;if(cur<0){load(0,true);return}if(!curTrack.file){askFile();return}a.paused?a.play().catch(()=>note('Lecture impossible : format non pris en charge par ce navigateur ?')):a.pause()}
+let prepping=null;
+function toggle(){if(!book)return;if(prepping&&prepping===curTrack){note('Préparation de l\'épisode en cours, encore un instant…');return}if(cur<0){load(0,true);return}if(!curTrack.file){askFile();return}a.paused?a.play().catch(()=>note('Lecture impossible : format non pris en charge par ce navigateur ?')):a.pause()}
 function skip(s){if(cur<0||!url)return;a.currentTime=Math.max(0,Math.min((a.duration||0)-0.5,a.currentTime+s));tick()}
 function prev(){if(cur<0)return;if(a.currentTime>5||cur===0){a.currentTime=0;tick()}else load(cur-1,!a.paused,0)}
 function next(){if(cur<tracks.length-1)load(cur+1,!a.paused,0)}
@@ -919,11 +922,218 @@ async function lookup(b){
 }
 let looking=false;
 async function lookAll(){if(looking||!navigator.onLine)return;looking=true;try{for(const b of[...books])await lookup(b)}finally{looking=false}}
+/* MKV : lu sur place et présenté au téléphone comme un MP4, sans recopier la vidéo */
+const isMkv=n=>/\.mkv$/i.test(n);
+const MKV_V=1;
+class MkvErr extends Error{}
+const MK={EBML:0x1A45DFA3,SEG:0x18538067,INFO:0x1549A966,TCS:0x2AD7B1,DUR:0x4489,TRACKS:0x1654AE6B,TE:0xAE,TN:0xD7,TT:0x83,CID:0x86,CP:0x63A2,LANG:0x22B59C,LANGI:0x22B59D,NAME:0x536E,FDEF:0x88,DEFDUR:0x23E383,VID:0xE0,PW:0xB0,PH:0xBA,AUD:0xE1,SF:0xB5,CH:0x9F,CENCS:0x6D80,CENC:0x6240,CCOMP:0x5034,CALGO:0x4254,CSET:0x4255,CETYPE:0x5033,CLUSTER:0x1F43B675,TC:0xE7,SB:0xA3,BG:0xA0,BLK:0xA1,REF:0xFB};
+const MK_TOP=new Set([0x114D9B74,MK.INFO,MK.TRACKS,MK.CLUSTER,0x1C53BB6B,0x1941A469,0x1043A770,0x1254C367,MK.SEG,MK.EBML]);
+class MkRd{
+ constructor(f){this.f=f;this.b=new Uint8Array(0);this.s=0;this.S=f.size}
+ async need(p,n){n=Math.min(n,this.S-p);if(n<=0)throw new MkvErr('fin');if(p>=this.s&&p+n<=this.s+this.b.length)return;
+  this.b=new Uint8Array(await this.f.slice(p,Math.min(this.S,p+Math.max(n,8<<20))).arrayBuffer());this.s=p;if(this.b.length<n)throw new MkvErr('lecture')}
+ u(p){const i=p-this.s;if(i<0||i>=this.b.length)throw new MkvErr('hors');return this.b[i]}
+ bytes(p,n){return this.b.slice(p-this.s,p-this.s+n)}
+}
+function mkVint(r,p,id){const b0=r.u(p);if(!b0)throw new MkvErr('vint');let len=1,m=0x80;while(!(b0&m)){m>>=1;len++}
+ let v=id?b0:(b0&(m-1)),ones=(b0&(m-1))===m-1;for(let i=1;i<len;i++){const x=r.u(p+i);v=v*256+x;if(x!==255)ones=false}return{v,len,unk:!id&&ones}}
+async function mkEl(r,p){await r.need(p,16);const i=mkVint(r,p,true),s=mkVint(r,p+i.len,false),ds=p+i.len+s.len;return{id:i.v,ds,size:s.unk?Infinity:s.v,unk:s.unk,end:s.unk?Infinity:ds+s.v}}
+async function mkKids(r,s,e,fn){let q=s;while(q<e&&q<r.S){const c=await mkEl(r,q);await fn(c);if(!isFinite(c.end))break;q=c.end}}
+async function mkUint(r,c){await r.need(c.ds,c.size);let v=0;for(let i=0;i<c.size;i++)v=v*256+r.u(c.ds+i);return v}
+async function mkFloat(r,c){await r.need(c.ds,c.size);const d=new DataView(r.bytes(c.ds,c.size).buffer);return c.size===4?d.getFloat32(0):c.size===8?d.getFloat64(0):0}
+async function mkStr(r,c){await r.need(c.ds,c.size);return new TextDecoder().decode(r.bytes(c.ds,c.size)).replace(/\0+$/,'')}
+async function mkBin(r,c){await r.need(c.ds,c.size);return r.bytes(c.ds,c.size)}
+/* Durée seule, lue dans l'en-tête */
+async function mkvInfoDur(f){
+ try{const r=new MkRd(f);let h=await mkEl(r,0);if(h.id!==MK.EBML)return 0;let p=h.end;
+  h=await mkEl(r,p);while(h.id!==MK.SEG){p=h.end;h=await mkEl(r,p)}
+  let tcs=1e6,dur=0,done=false;
+  await mkKids(r,h.ds,h.unk?r.S:h.end,async c=>{if(done)return;if(c.id===MK.INFO){await mkKids(r,c.ds,c.end,async k=>{if(k.id===MK.TCS)tcs=await mkUint(r,k);else if(k.id===MK.DUR)dur=await mkFloat(r,k)});done=true}else if(c.id===MK.CLUSTER)done=true});
+  return dur*tcs/1e9||0}catch{return 0}
+}
+const AAC_SR=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350];
+function bitsR(u){let p=0;return n=>{let v=0;for(let i=0;i<n;i++){v=v*2+((u[p>>3]>>(7-(p&7)))&1);p++}return v}}
+function bitsW(list){let n=0;for(const [,b] of list)n+=b;const o=new Uint8Array(Math.ceil(n/8));let p=0;for(const [v,b] of list)for(let i=b-1;i>=0;i--){if(Math.floor(v/2**i)%2)o[p>>3]|=1<<(7-(p&7));p++}return o}
+const B_U8=(...v)=>new Uint8Array(v),B_cat=l=>{let n=0;for(const x of l)n+=x.length;const o=new Uint8Array(n);let i=0;for(const x of l){o.set(x,i);i+=x.length}return o};
+const B16=v=>B_U8(v>>8&255,v&255),B32=v=>B_U8(v>>>24&255,v>>>16&255,v>>>8&255,v&255),B64=v=>B_cat([B32(Math.floor(v/4294967296)),B32(v%4294967296)]);
+const BS=s=>B_U8(...[...s].map(c=>c.charCodeAt(0)));
+const BOX=(t,...p)=>{const b=B_cat(p.flat());return B_cat([B32(b.length+8),BS(t),b])};
+const FBOX=(t,v,fl,...p)=>BOX(t,B_U8(v,fl>>16&255,fl>>8&255,fl&255),...p);
+function mkAudioCfg(T,first){
+ const c=T.codec;
+ if(c.startsWith('A_AAC')){let asc=T.cp;
+  if(!asc||!asc.length){const fi=Math.max(0,AAC_SR.indexOf(T.rate)),ot=/SBR/.test(c)?5:/LTP/.test(c)?4:/SSR/.test(c)?3:/MAIN/.test(c)?1:2;asc=B_U8((ot<<3)|(fi>>1),((fi&1)<<7)|(T.ch<<3))}
+  return{fcc:'mp4a',box:mkEsds(0x40,asc),spf:()=>1024,rate:T.rate}}
+ if(c==='A_MPEG/L3')return{fcc:'mp4a',box:mkEsds(0x6B,null),spf:()=>T.rate<32000?576:1152,rate:T.rate};
+ if(c==='A_AC3'){const g=bitsR(first.subarray(4));const fscod=g(2),frm=g(6),bsid=g(5),bsmod=g(3),acmod=g(3);if((acmod&1)&&acmod!==1)g(2);if(acmod&4)g(2);if(acmod===2)g(2);const lfe=g(1);
+  return{fcc:'ac-3',box:BOX('dac3',bitsW([[fscod,2],[bsid,5],[bsmod,3],[acmod,3],[lfe,1],[frm>>1,5],[0,5]])),spf:()=>1536,rate:[48000,44100,32000][fscod]||T.rate,ch:[2,1,2,3,3,4,4,5][acmod]+lfe}}
+ if(c==='A_EAC3'){const g=bitsR(first.subarray(2));g(2);g(3);const fs=g(11);let fscod=g(2),nb=3;if(fscod===3){g(2);fscod=0}else nb=g(2);const acmod=g(3),lfe=g(1),bsid=g(5);
+  const blocks=[1,2,3,6][nb],rate=[48000,44100,32000][fscod]||T.rate,kbps=Math.round((fs+1)*2*8*rate/(256*blocks)/1000);
+  return{fcc:'ec-3',box:BOX('dec3',bitsW([[kbps,13],[0,3],[fscod,2],[bsid,5],[0,1],[0,1],[0,3],[acmod,3],[lfe,1],[0,3],[0,4],[0,1]])),spf:u=>{if(!u||u.length<5)return 256*blocks;const h=bitsR(u.subarray(2));h(2);h(3);h(11);const f=h(2);return 256*(f===3?6:[1,2,3,6][h(2)])},rate,ch:[2,1,2,3,3,4,4,5][acmod]+lfe}}
+ if(c==='A_OPUS'){const h=T.cp;if(!h||h.length<19)throw new MkvErr('opus');const d=new DataView(h.buffer,h.byteOffset,h.byteLength);const fam=h[18];
+  const box=BOX('dOps',B_U8(0,h[9]),B16(d.getUint16(10,true)),B32(d.getUint32(12,true)),B16(d.getUint16(16,true)),B_U8(fam),fam?h.subarray(19,21+h[9]):B_U8());
+  return{fcc:'Opus',box,spf:u=>{if(!u||!u.length)return 960;const t=u[0],cfg=t>>3,fsz=cfg<12?[480,960,1920,2880][cfg&3]:cfg<16?[480,960][cfg&1]:[120,240,480,960][cfg&3],k=t&3;return fsz*(k===0?1:k<3?2:(u[1]&63)||1)},rate:48000,ch:h[9]}}
+ return null;
+}
+function mkEsds(oti,dsi){const D=(tag,b)=>B_cat([B_U8(tag,0x80,0x80,0x80,b.length),b]);
+ return FBOX('esds',0,0,D(3,B_cat([B16(1),B_U8(0),D(4,B_cat([B_U8(oti,0x15,0,0,0),B32(0),B32(0),dsi?D(5,dsi):B_U8()])),D(6,B_U8(2))])))}
+const LANG_FR={fre:'Français',fra:'Français',fr:'Français',eng:'Anglais',en:'Anglais',ger:'Allemand',deu:'Allemand',de:'Allemand',spa:'Espagnol',es:'Espagnol',ita:'Italien',it:'Italien',jpn:'Japonais',ja:'Japonais',und:''};
+const lang3=l=>{l=String(l||'und').toLowerCase().split('-')[0];return{fr:'fra',fre:'fra',en:'eng',de:'deu',ger:'deu',es:'spa',it:'ita',ja:'jpn',nl:'nld',dut:'nld',pt:'por'}[l]||(l.length===3?l:'und')};
+/* Lecture complète de la structure (pas des images) : liste des morceaux de chaque piste */
+async function mkvRecipe(f,prog){
+ const r=new MkRd(f),S=f.size;
+ let h=await mkEl(r,0);if(h.id!==MK.EBML)throw new MkvErr('Ce fichier n\'est pas un MKV valide.');
+ let p=h.end;h=await mkEl(r,p);while(h.id!==MK.SEG){p=h.end;if(p>=S)throw new MkvErr('MKV sans contenu.');h=await mkEl(r,p)}
+ const segEnd=h.unk?S:Math.min(S,h.end);p=h.ds;
+ let tcs=1e6;const tracks=[],byNum=new Map();
+ const ord=[],off=[],len=[];let last=0;
+ const addFrame=(T,o,n,ts,key)=>{T.n++;T.pts.push(ts);if(T.type==='v')T.key.push(key?1:0);ord.push(T.ix);off.push(o);len.push(n);if(T.type==='a'&&T.first==null)T.firstAt=o};
+ const block=async(ds,size,simple,refd)=>{
+  await r.need(ds,Math.min(size,4096));
+  const tn=mkVint(r,ds,false);let q=ds+tn.len;const T=byNum.get(tn.v);if(!T)return;
+  let rel=(r.u(q)<<8)|r.u(q+1);if(rel&0x8000)rel-=0x10000;const fl=r.u(q+2);q+=3;
+  const ts=T.cl+rel,key=simple?!!(fl&0x80):!refd,lac=(fl>>1)&3,end=ds+size,sizes=[];
+  if(!lac)sizes.push(end-q);
+  else{const n=r.u(q)+1;q++;
+   if(lac===2){const e=(end-q)/n;for(let i=0;i<n;i++)sizes.push(e)}
+   else if(lac===1){let t=0;for(let i=0;i<n-1;i++){let s=0,x;do{x=r.u(q++);s+=x}while(x===255);sizes.push(s);t+=s}sizes.push(end-q-t)}
+   else{let v=mkVint(r,q,false);q+=v.len;let s=v.v,t=s;sizes.push(s);for(let i=1;i<n-1;i++){const d=mkVint(r,q,false);q+=d.len;s+=d.v-(2**(7*d.len-1)-1);sizes.push(s);t+=s}sizes.push(end-q-t)}}
+  for(const s of sizes){if(s<0)throw new MkvErr('bloc');
+   if(T.type==='a'&&T.want){if(!T.firstBytes){await r.need(q,Math.min(s,64));T.firstBytes=B_cat([T.pre||B_U8(),r.bytes(q,Math.min(s,64))])}
+    if(T.perFrame){await r.need(q,Math.min(s,8));T.fb.push(B_cat([T.pre||B_U8(),r.bytes(q,Math.min(s,8))]))}}
+   if(T.want)addFrame(T,q,s,ts,key);q+=s}
+ };
+ while(p<segEnd){
+  const e=await mkEl(r,p);
+  if(e.id===MK.INFO)await mkKids(r,e.ds,e.end,async k=>{if(k.id===MK.TCS)tcs=await mkUint(r,k)});
+  else if(e.id===MK.TRACKS)await mkKids(r,e.ds,e.end,async k=>{if(k.id!==MK.TE)return;
+   const T={num:0,tt:0,codec:'',cp:null,lang:'eng',name:'',def:1,dd:0,w:0,h:0,rate:8000,ch:1,pre:null,enc:false,n:0,pts:[],key:[],fb:[]};
+   await mkKids(r,k.ds,k.end,async c=>{
+    if(c.id===MK.TN)T.num=await mkUint(r,c);else if(c.id===MK.TT)T.tt=await mkUint(r,c);else if(c.id===MK.CID)T.codec=await mkStr(r,c);
+    else if(c.id===MK.CP)T.cp=await mkBin(r,c);else if(c.id===MK.LANG)T.lang=await mkStr(r,c);else if(c.id===MK.LANGI)T.langI=await mkStr(r,c);
+    else if(c.id===MK.NAME)T.name=await mkStr(r,c);else if(c.id===MK.FDEF)T.def=await mkUint(r,c);else if(c.id===MK.DEFDUR)T.dd=await mkUint(r,c);
+    else if(c.id===MK.VID)await mkKids(r,c.ds,c.end,async v=>{if(v.id===MK.PW)T.w=await mkUint(r,v);else if(v.id===MK.PH)T.h=await mkUint(r,v)});
+    else if(c.id===MK.AUD)await mkKids(r,c.ds,c.end,async v=>{if(v.id===MK.SF)T.rate=Math.round(await mkFloat(r,v));else if(v.id===MK.CH)T.ch=await mkUint(r,v)});
+    else if(c.id===MK.CENCS)await mkKids(r,c.ds,c.end,async e1=>{if(e1.id!==MK.CENC)return;let type=0,algo=0,set=null;
+     await mkKids(r,e1.ds,e1.end,async e2=>{if(e2.id===MK.CETYPE)type=await mkUint(r,e2);else if(e2.id===MK.CCOMP)await mkKids(r,e2.ds,e2.end,async e3=>{if(e3.id===MK.CALGO)algo=await mkUint(r,e3);else if(e3.id===MK.CSET)set=await mkBin(r,e3)})});
+     if(type!==0||algo!==3)T.enc=true;else T.pre=set})});
+   T.type=T.tt===1?'v':T.tt===2?'a':'';
+   T.ok=!T.enc&&(T.type==='v'?/^V_MPEG4\/ISO\/AVC|^V_MPEGH\/ISO\/HEVC/.test(T.codec)&&!!T.cp:T.type==='a'?/^A_AAC|^A_AC3$|^A_EAC3$|^A_MPEG\/L3$|^A_OPUS$/.test(T.codec):false);
+   T.perFrame=T.codec==='A_OPUS'||T.codec==='A_EAC3';
+   T.ix=tracks.length;tracks.push(T);byNum.set(T.num,T)});
+  else if(e.id===MK.CLUSTER){
+   if(!tracks.length)throw new MkvErr('MKV sans pistes.');
+   if(!tracks.some(t=>t.wantSet)){const v=tracks.find(t=>t.type==='v'&&t.ok);if(!v){const x=tracks.find(t=>t.type==='v');throw new MkvErr(x?'La vidéo de ce fichier ('+x.codec.replace(/^V_/,'')+') ne se lit pas sur iPhone.':'Pas de vidéo dans ce fichier.')}
+    for(const t of tracks){t.want=t===v||(t.type==='a'&&t.ok);t.wantSet=1}}
+   const ce=e.unk?segEnd:Math.min(segEnd,e.end);let q=e.ds,cl=0;
+   while(q<ce){
+    const c=await mkEl(r,q);
+    if(e.unk&&MK_TOP.has(c.id))break;
+    if(c.end>S)break;
+    if(c.id===MK.TC){cl=await mkUint(r,c);for(const t of tracks)t.cl=cl}
+    else if(c.id===MK.SB)await block(c.ds,c.size,true,false);
+    else if(c.id===MK.BG){let bs=0,bz=0,ref=false;await mkKids(r,c.ds,c.end,async k=>{if(k.id===MK.BLK){bs=k.ds;bz=k.size}else if(k.id===MK.REF)ref=true});if(bz)await block(bs,bz,false,ref)}
+    if(!isFinite(c.end))break;q=c.end;
+   }
+   p=q;if(prog&&p-last>S/100){last=p;prog(Math.min(99,Math.round(p/S*100)))}continue;
+  }
+  if(!isFinite(e.end))break;p=e.end;
+ }
+ const V=tracks.find(t=>t.want&&t.type==='v');if(!V||!V.n)throw new MkvErr('Aucune image trouvée dans ce fichier.');
+ const tsc=Math.round(1e9/tcs);
+ /* Vidéo : temps de décodage reconstruits à partir des temps d'affichage */
+ const P=V.pts,sp=P.slice().sort((x,y)=>x-y);let shift=0;for(let i=0;i<P.length;i++)shift=Math.max(shift,sp[i]-P[i]);
+ const dts=sp.map(x=>x-shift),vd=new Uint32Array(P.length),vc=new Uint32Array(P.length);
+ let dflt=V.dd?Math.max(1,Math.round(V.dd/tcs)):0;
+ for(let i=0;i<P.length;i++){vc[i]=P[i]-dts[i];if(i<P.length-1)vd[i]=Math.max(0,dts[i+1]-dts[i])}
+ if(!dflt){const ds=[...vd.subarray(0,Math.min(vd.length-1,200))].filter(Boolean).sort((x,y)=>x-y);dflt=ds[ds.length>>1]||Math.round(tsc/25)}
+ vd[P.length-1]=dflt;
+ const keys=[];V.key.forEach((k,i)=>{if(k)keys.push(i+1)});
+ const T0=Math.min(sp[0],...tracks.filter(t=>t.want&&t.type==='a'&&t.n).map(t=>t.pts[0]));
+ const out={v:MKV_V,tsc,dur:0,ord:Uint8Array.from(ord),off:Float64Array.from(off),len:Uint32Array.from(len),T:[]};
+ const vdur=vd.reduce((s,x)=>s+x,0);
+ out.T[V.ix]={type:'v',fcc:/HEVC/.test(V.codec)?'hvc1':'avc1',cfg:BOX(/HEVC/.test(V.codec)?'hvcC':'avcC',V.cp),w:V.w,h:V.h,ts:tsc,d:vd,c:vc.some(Boolean)?vc:null,k:keys.length<P.length?Uint32Array.from(keys):null,shift,start:(sp[0]-T0)*1000/tsc,dur:vdur*1000/tsc,pre:V.pre};
+ out.dur=Math.max(out.dur,out.T[V.ix].start+out.T[V.ix].dur);
+ out.aud=[];
+ for(const T of tracks){if(!(T.want&&T.type==='a'&&T.n))continue;
+  let cfg;try{cfg=mkAudioCfg(T,T.firstBytes||B_U8())}catch{cfg=null}if(!cfg)continue;
+  const d=new Uint32Array(T.n);for(let i=0;i<T.n;i++)d[i]=cfg.spf(T.fb[i]);
+  const ad=d.reduce((s,x)=>s+x,0);
+  out.T[T.ix]={type:'a',fcc:cfg.fcc,cfg:cfg.box,ch:cfg.ch||T.ch,rate:cfg.rate,ts:cfg.rate,d,start:(T.pts[0]-T0)*1000/tsc,dur:ad*1000/cfg.rate,pre:T.pre,lang:lang3(T.langI||T.lang)};
+  out.dur=Math.max(out.dur,out.T[T.ix].start+out.T[T.ix].dur);
+  const l2=String(T.langI||T.lang||'').toLowerCase(),fr=/^(fr|fre|fra)/.test(l2)||/fran|vf|french/i.test(T.name);
+  out.aud.push({ix:T.ix,fr,def:!!T.def,label:(LANG_FR[l2.split('-')[0]]||(l2&&l2!=='und'?l2.toUpperCase():'')||'Piste '+(out.aud.length+1))+(T.name&&!/^(fr|fre|fra|en|eng|french|english|français|anglais)$/i.test(T.name)?' · '+T.name:'')})}
+ out.dur/=1000;
+ const skipped=tracks.filter(t=>t.type==='a'&&!t.ok).map(t=>t.codec.replace(/^A_/,''));
+ out.skipped=[...new Set(skipped)];
+ if(prog)prog(100);
+ return out;
+}
+/* Assemblage du MP4 : petit en-tête + morceaux du MKV d'origine */
+function mkvMp4(R,f,aIx){
+ const V=R.T.findIndex(t=>t&&t.type==='v'),sel=[V];if(aIx!=null&&R.T[aIx])sel.push(aIx);
+ const n=R.ord.length,cnt=sel.map(()=>0),sizes=sel.map(i=>new Uint32Array(R.T[i].d.length)),offs=sel.map(i=>new Float64Array(R.T[i].d.length)),pos=new Int8Array(R.T.length).fill(-1);
+ sel.forEach((i,k)=>pos[i]=k);
+ let mdat=0;
+ const build=base=>{
+  cnt.fill(0);let run=0;
+  for(let i=0;i<n;i++){const k=pos[R.ord[i]];if(k<0)continue;const T=R.T[sel[k]],sz=R.len[i]+(T.pre?T.pre.length:0),j=cnt[k]++;sizes[k][j]=sz;offs[k][j]=base+run;run+=sz}
+  mdat=run;
+  const M=B_U8(0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x40,0,0,0);
+  const tdur=Math.ceil(R.dur*1000);
+  const traks=sel.map((ix,k)=>{const T=R.T[ix],N=cnt[k],vid=T.type==='v';
+   const runs=a=>{const o=[];let c=0,v=null;for(let i=0;i<N;i++){if(a[i]===v)c++;else{if(c)o.push(B_cat([B32(c),B32(v)]));v=a[i];c=1}}if(c)o.push(B_cat([B32(c),B32(v)]));return o};
+   const st=runs(T.d),ct=T.c?runs(T.c):null;
+   const szb=new Uint8Array(N*4),szv=new DataView(szb.buffer),cob=new Uint8Array(N*8),cov=new DataView(cob.buffer);
+   for(let i=0;i<N;i++){szv.setUint32(i*4,sizes[k][i]);const o=offs[k][i];cov.setUint32(i*8,Math.floor(o/4294967296));cov.setUint32(i*8+4,o%4294967296)}
+   const entry=vid?BOX(T.fcc,B_U8(0,0,0,0,0,0),B16(1),B16(0),B16(0),B32(0),B32(0),B32(0),B16(T.w),B16(T.h),B32(0x00480000),B32(0x00480000),B32(0),B16(1),new Uint8Array(32),B16(0x18),B16(0xFFFF),T.cfg)
+    :BOX(T.fcc,B_U8(0,0,0,0,0,0),B16(1),B32(0),B32(0),B16(T.ch),B16(16),B16(0),B16(0),B32((T.rate>65535?0:T.rate)*65536),T.cfg);
+   const stbl=BOX('stbl',FBOX('stsd',0,0,B32(1),entry),FBOX('stts',0,0,B32(st.length),...st),...(ct?[FBOX('ctts',0,0,B32(ct.length),...ct)]:[]),...(vid&&T.k?[FBOX('stss',0,0,B32(T.k.length),(()=>{const b=new Uint8Array(T.k.length*4),v=new DataView(b.buffer);T.k.forEach((x,i)=>v.setUint32(i*4,x));return b})())]:[]),
+    FBOX('stsc',0,0,B32(1),B32(1),B32(1),B32(1)),FBOX('stsz',0,0,B32(0),B32(N),szb),FBOX('co64',0,0,B32(N),cob));
+   const mdur=T.d.reduce((s,x)=>s+x,0),L=lang3(T.lang||'und'),lp=((L.charCodeAt(0)-96)<<10)|((L.charCodeAt(1)-96)<<5)|(L.charCodeAt(2)-96);
+   const st0=Math.round(T.start),edits=[];if(st0>0)edits.push(B_cat([B32(st0),B32(0xFFFFFFFF),B16(1),B16(0)]));edits.push(B_cat([B32(Math.round(T.dur)),B32(vid?T.shift:0),B16(1),B16(0)]));
+   return BOX('trak',FBOX('tkhd',0,7,B32(0),B32(0),B32(k+1),B32(0),B32(Math.round(T.start+T.dur)),B32(0),B32(0),B16(0),B16(vid?0:1),B16(vid?0:0x0100),B16(0),M,B32(vid?T.w*65536:0),B32(vid?T.h*65536:0)),
+    BOX('edts',FBOX('elst',0,0,B32(edits.length),...edits)),
+    BOX('mdia',FBOX('mdhd',0,0,B32(0),B32(0),B32(T.ts),B32(mdur),B16(lp&0x7fff),B16(0)),FBOX('hdlr',0,0,B32(0),BS(vid?'vide':'soun'),B32(0),B32(0),B32(0),BS(vid?'Video':'Audio'),B_U8(0)),
+     BOX('minf',vid?FBOX('vmhd',0,1,B16(0),B16(0),B16(0),B16(0)):FBOX('smhd',0,0,B16(0),B16(0)),BOX('dinf',FBOX('dref',0,0,B32(1),FBOX('url ',0,1))),stbl)))});
+  return BOX('moov',FBOX('mvhd',0,0,B32(0),B32(0),B32(1000),B32(tdur),B32(0x00010000),B16(0x0100),B16(0),B32(0),B32(0),M,new Uint8Array(24),B32(sel.length+1)),...traks);
+ };
+ const ftyp=BOX('ftyp',BS('isom'),B32(512),BS('isom'),BS('iso2'),BS('mp41'),BS(R.T[V].fcc));
+ let moov=build(0);const big=()=>mdat+8>=4294967296,hl=()=>big()?16:8;
+ moov=build(ftyp.length+moov.length+hl());
+ const mh=big()?B_cat([B32(1),BS('mdat'),B64(mdat+16)]):B_cat([B32(mdat+8),BS('mdat')]);
+ const parts=[ftyp,moov,mh];let s=-1,e=-1;
+ const flush=()=>{if(s>=0)parts.push(f.slice(s,e));s=e=-1};
+ for(let i=0;i<n;i++){const k=pos[R.ord[i]];if(k<0)continue;const T=R.T[sel[k]],o=R.off[i],l=R.len[i];
+  if(T.pre){flush();parts.push(T.pre,f.slice(o,o+l));continue}
+  if(o===e)e+=l;else{flush();s=o;e=o+l}}
+ flush();
+ return new Blob(parts,{type:'video/mp4'});
+}
+const mkvMem=new Map(),mkvRun=new Map();
+async function idbm(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('mkv',mode);const r=fn(t.objectStore('mkv'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+async function mkvGet(t,show){
+ let R=mkvMem.get(t.key);
+ if(!R){try{R=await idbm('readonly',s=>s.get(t.key))}catch{}if(R&&R.v!==MKV_V)R=null}
+ if(!R){
+  if(!mkvRun.has(t.key))mkvRun.set(t.key,mkvRecipe(t.file,pc=>{if(show&&curTrack===t)note('Préparation de « '+t.name+' » : '+pc+' %. La première fois seulement.',true)}).finally(()=>mkvRun.delete(t.key)));
+  R=await mkvRun.get(t.key);
+  try{await idbm('readwrite',s=>s.put(R,t.key))}catch{}
+  if(show&&curTrack===t)note(R.skipped&&R.skipped.length&&!R.aud.length?'Le son de cet épisode ('+R.skipped.join(', ')+') ne se lit pas sur iPhone : la vidéo sera muette.':'« '+t.name+' » est prêt.'+(R.skipped&&R.skipped.length?' Certaines pistes audio ('+R.skipped.join(', ')+') ne se lisent pas sur iPhone.':''));
+ }
+ mkvMem.set(t.key,R);
+ if(R.dur&&!t.dur){t.dur=R.dur;pos[t.key]={t:pos[t.key]?.t||0,d:t.dur};LS.set('pos',pos)}
+ return R;
+}
+function mkvPick(R,b){const A=R.aud||[];if(!A.length)return null;const want=b&&bm(b.id).alang;
+ return (want&&A.find(x=>x.label===want)||A.find(x=>x.fr)||A.find(x=>x.def)||A[0]).ix}
+async function mkvBlob(t,show,b){const R=await mkvGet(t,show);return mkvMp4(R,t.file,mkvPick(R,b||book))}
+const mkvMsg=e=>e instanceof MkvErr?e.message:'Impossible de lire ce MKV ('+(e&&e.message||e)+').';
 /* Séries vidéo */
 const isV=b=>!!b&&String(b.id).startsWith('v:');
 const vmime={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',avi:'video/x-msvideo',webm:'video/webm',wmv:'video/x-ms-wmv',ts:'video/mp2t',m2ts:'video/mp2t',mpg:'video/mpeg',mpeg:'video/mpeg',flv:'video/x-flv','3gp':'video/3gpp'};
 const extOf=n=>(String(n).split('.').pop()||'').toLowerCase();
-const noIphone=n=>/^(mkv|avi|wmv|flv|mpg|mpeg|ts|m2ts)$/.test(extOf(n));
+const noIphone=n=>/^(avi|wmv|flv|mpg|mpeg|ts|m2ts)$/.test(extOf(n));
 async function kindOf(f){
  const e=extOf(f.name);
  if(/^(m4v|mov|mkv|avi|wmv|flv|mpg|mpeg|ts|m2ts)$/.test(e))return 'v';
@@ -954,9 +1164,11 @@ function seriesGroup(f,dir){
 }
 /* Image d'un épisode, prise au milieu du début */
 const thumbing=new Set();
-function thumb(b){return new Promise(res=>{
- const t=b.tracks.find(x=>x.file&&!noIphone(x.fname));if(!t||b.cover||thumbing.has(b.id))return res();thumbing.add(b.id);
- const v=document.createElement('video'),u=URL.createObjectURL(playable(t.file,true));let done=false,tries=0;
+async function thumb(b){
+ const t=b.tracks.find(x=>x.file&&!noIphone(x.fname));if(!t||b.cover||thumbing.has(b.id))return;thumbing.add(b.id);
+ let src;try{src=isMkv(t.fname)?await mkvBlob(t,false,b):playable(t.file,true)}catch{thumbing.delete(b.id);return}
+ return new Promise(res=>{
+ const v=document.createElement('video'),u=URL.createObjectURL(src);let done=false,tries=0;
  const fin=blob=>{if(done)return;done=true;clearTimeout(to);thumbing.delete(b.id);try{v.pause();v.removeAttribute('src');v.load()}catch{}URL.revokeObjectURL(u);
   if(blob&&!b.cover){setBookCover(b,blob);idb('readwrite',st=>st.put({id:'cover:'+b.id,file:blob,book:b.id,auto:b.auto})).catch(()=>{});if(b===book)drawCover();render()}res()};
  const to=setTimeout(()=>fin(null),20000);
@@ -1067,6 +1279,8 @@ function bookMenu(b){
  sheetMenu(titleOf(b),[
   {label:book===b&&!a.paused?'Mettre en pause':isV(b)?'Regarder':'Écouter',bold:true,fn:()=>{if(book===b&&!a.paused){a.pause();return}openBook(b,true);if(curTrack&&curTrack.file)openSheet()}},
   {label:b.cover?'Changer la pochette…':'Choisir une pochette…',fn:()=>{coverFor=b;$('pickCover').value='';$('pickCover').click()}},
+  ...(isV(b)&&b===book&&curTrack&&isMkv(curTrack.fname)&&mkvMem.get(curTrack.key)&&mkvMem.get(curTrack.key).aud.length>1?[{label:'Langue audio…',fn:()=>{const R=mkvMem.get(curTrack.key),now=mkvPick(R,b);
+   sheetMenu('Langue audio',R.aud.map(x=>({label:x.label,check:x.ix===now,fn:()=>{bm(b.id).alang=x.label;saveMeta();if(x.ix!==now)load(cur,!a.paused,a.currentTime)}})))}}]:[]),
   {label:'Renommer…',fn:()=>sheetMenu('Renommer « '+titleOf(b)+' »',[{input:true,value:titleOf(b),label:'Enregistrer',fn:v=>{bm(b.id).title=(v||'').trim();saveMeta();drawCover();render();media()}}])},
   stats(b).pc>=99?{label:'Recommencer depuis le début',fn:()=>setAll(b,false)}:{label:'Marquer comme terminé',fn:()=>setAll(b,true)},
   {label:'Retirer de la bibliothèque',danger:true,fn:()=>sheetMenu('Retirer « '+titleOf(b)+' » ? Votre position est gardée si vous le rajoutez.',[{label:'Retirer',danger:true,fn:()=>removeBook(b)}])}
@@ -1080,6 +1294,7 @@ $('sortBtn').onclick=sortMenu;$('sortLbl').onclick=sortMenu;
 
 async function removeBook(b){
  try{await idb('readwrite',st=>{for(const t of b.tracks)st.delete(t.key);st.delete('cover:'+b.id);if(books.length===1)st.delete('cover')})}catch{}
+ try{await idbm('readwrite',st=>{for(const t of b.tracks)st.delete(t.key)})}catch{}
  books=books.filter(x=>x!==b);setBookCover(b,null);
  if(b===book){a.pause();a.removeAttribute('src');a.load();if(url){URL.revokeObjectURL(url);url=null}book=null;tracks=[];cur=-1;curTrack=null;closeSheet();const nx=sorted()[0];if(nx)openBook(nx,false);else{drawCover();setPlayIcon()}}
  persist();render();note('« '+titleOf(b)+' » retiré de la bibliothèque.');
@@ -1087,7 +1302,7 @@ async function removeBook(b){
 async function clearAll(){
  a.pause();a.removeAttribute('src');a.load();if(url){URL.revokeObjectURL(url);url=null}for(const x of books)setBookCover(x,null);books=[];book=null;tracks=[];cur=-1;curTrack=null;stopSleep();closeSheet();
  persist();
- try{await idb('readwrite',s=>s.clear())}catch{}
+ try{await idb('readwrite',s=>s.clear())}catch{}try{await idbm('readwrite',s=>s.clear())}catch{}
  drawCover();render();setPlayIcon();note('Bibliothèque vidée. Vos positions et signets sont gardés si vous rajoutez les mêmes fichiers.');
 }
 function onCards(e){
