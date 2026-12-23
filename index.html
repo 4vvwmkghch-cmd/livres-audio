@@ -814,7 +814,7 @@ function render(){
  $('mini').hidden=!has;document.body.classList.toggle('hasmini',has);
  $('now').hidden=!has;
  for(const id of['prev','back','play','fwd','next','mark','miniPlay','miniFwd','nowPlay'])$(id).disabled=!has;
- const tt=has?titleOf(book):'',sub=has&&cur>=0?(tracks.length>1?curTrack.name:(book.artist||'Livre audio')):'';
+ const tt=has?titleOf(book):'',sub=has&&cur>=0?(tracks.length>1||isV(book)?curTrack.name:(book.artist||'Livre audio')):'';
  $('pTitle').textContent=tt;$('chap').textContent=sub;
  $('miniTitle').textContent=tt;$('miniSub').textContent=sub;$('nowTitle').textContent=tt;
  $('chapBtn').hidden=!(has&&tracks.length>1);
@@ -1088,7 +1088,7 @@ function mkvMp4(R,f,aIx){
    for(let i=0;i<N;i++){szv.setUint32(i*4,sizes[k][i]);const o=offs[k][i];cov.setUint32(i*8,Math.floor(o/4294967296));cov.setUint32(i*8+4,o%4294967296)}
    const entry=vid?BOX(T.fcc,B_U8(0,0,0,0,0,0),B16(1),B16(0),B16(0),B32(0),B32(0),B32(0),B16(T.w),B16(T.h),B32(0x00480000),B32(0x00480000),B32(0),B16(1),new Uint8Array(32),B16(0x18),B16(0xFFFF),T.cfg)
     :BOX(T.fcc,B_U8(0,0,0,0,0,0),B16(1),B32(0),B32(0),B16(T.ch),B16(16),B16(0),B16(0),B32((T.rate>65535?0:T.rate)*65536),T.cfg);
-   const stbl=BOX('stbl',FBOX('stsd',0,0,B32(1),entry),FBOX('stts',0,0,B32(st.length),...st),...(ct?[FBOX('ctts',0,0,B32(ct.length),...ct)]:[]),...(vid&&T.k?[FBOX('stss',0,0,B32(T.k.length),(()=>{const b=new Uint8Array(T.k.length*4),v=new DataView(b.buffer);T.k.forEach((x,i)=>v.setUint32(i*4,x));return b})())]:[]),
+   const stbl=BOX('stbl',FBOX('stsd',0,0,B32(1),entry),FBOX('stts',0,0,B32(st.length),st),...(ct?[FBOX('ctts',0,0,B32(ct.length),ct)]:[]),...(vid&&T.k?[FBOX('stss',0,0,B32(T.k.length),(()=>{const b=new Uint8Array(T.k.length*4),v=new DataView(b.buffer);T.k.forEach((x,i)=>v.setUint32(i*4,x));return b})())]:[]),
     FBOX('stsc',0,0,B32(1),B32(1),B32(1),B32(1)),FBOX('stsz',0,0,B32(0),B32(N),szb),FBOX('co64',0,0,B32(N),cob));
    const mdur=T.d.reduce((s,x)=>s+x,0),L=lang3(T.lang||'und'),lp=((L.charCodeAt(0)-96)<<10)|((L.charCodeAt(1)-96)<<5)|(L.charCodeAt(2)-96);
    const st0=Math.round(T.start),edits=[];if(st0>0)edits.push(B_cat([B32(st0),B32(0xFFFFFFFF),B16(1),B16(0)]));edits.push(B_cat([B32(Math.round(T.dur)),B32(vid?T.shift:0),B16(1),B16(0)]));
