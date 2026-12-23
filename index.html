@@ -225,6 +225,29 @@ h1{font-family:var(--serif);font-size:36px}
 #note{bottom:calc(env(safe-area-inset-bottom) + 90px)}
 body.hasmini #note{bottom:calc(env(safe-area-inset-bottom) + 156px)}
 #vHome .empty{padding-bottom:40px}
+/* Séries */
+.vbox{display:none;position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin:6px 0 4px;box-shadow:0 20px 40px -16px rgba(0,0,0,.7)}
+body.vid .vbox{display:block}
+body.vid #cover{display:none}
+.vbox video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.fsb{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.fsb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tvgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px 20px}
+.rail.wide{grid-auto-columns:min(74vw,320px)}
+.tv .go{all:unset;display:block;width:100%;cursor:pointer;border-radius:10px}
+.tv .go:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.th{position:relative;display:flex;align-items:flex-end;aspect-ratio:16/9;border-radius:10px;overflow:hidden;padding:12px;box-shadow:0 2px 4px rgba(0,0,0,.18),0 12px 26px -10px rgba(0,0,0,.5)}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th .ct{position:relative;color:#fff;font-weight:700;font-size:20px;line-height:1.1}
+.tvr{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
+.tvt{flex:1;min-width:0;display:flex;flex-direction:column}
+.tvt b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvt small{font-size:15px;color:var(--mut)}
+.tv.on .tvt small{color:var(--acct)}
+.tv .bb{margin-top:6px}
+.tab{min-width:0;font-size:13px}
+.tab svg{width:26px;height:24px}
+.tvtip{color:var(--mut);font-size:15px;margin:0 0 18px}
 </style>
 </head>
 <body>
@@ -255,6 +278,19 @@ body.hasmini #note{bottom:calc(env(safe-area-inset-bottom) + 156px)}
    <p class="none" id="libNone" hidden>Aucun livre pour l'instant. Touchez + pour en ajouter.</p>
   </div>
  </section>
+ <section id="vTV" hidden>
+  <div class="pad">
+   <div class="lt"><h1>Séries</h1><div class="ha"><label class="rb" for="pick" aria-label="Ajouter des épisodes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label></div></div>
+   <div class="empty" id="tvEmpty">
+    <svg class="art" viewBox="0 0 240 150" aria-hidden="true"><rect x="40" y="22" width="160" height="100" rx="12" fill="#2b3046"/><rect x="50" y="32" width="140" height="80" rx="6" fill="#4a7bd8"/><path d="M110 56v32l28-16z" fill="#fff"/><path d="M100 132h40" stroke="#2b3046" stroke-width="8" stroke-linecap="round"/></svg>
+    <h3>Ajoutez vos épisodes</h3>
+    <p>Touchez + et choisissez vos vidéos (MP4, M4V ou MOV), ou un ZIP qui les contient. Les épisodes sont rangés par série et par saison, dans l'ordre, grâce aux noms du type « S07E01 ».</p>
+    <p class="tip">Les vidéos prennent beaucoup de place sur le téléphone. Les fichiers MKV et AVI ne se lisent pas sur iPhone : il faut la version MP4.</p>
+    <div class="acts"><label class="btn" for="pick">Choisir des vidéos</label></div>
+   </div>
+   <ul class="tvgrid" id="tvl"></ul>
+  </div>
+ </section>
  <section id="vMarks" hidden>
   <div class="pad"><div class="lt"><h1>Signets</h1></div><ul id="marks"></ul></div>
  </section>
@@ -277,7 +313,8 @@ body.hasmini #note{bottom:calc(env(safe-area-inset-bottom) + 156px)}
 
 <nav class="tabbar" aria-label="Navigation">
  <button class="tab" id="tabH" type="button" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3.2l9 7.6-1.3 1.5-1.2-1V20a1 1 0 0 1-1 1H14v-6h-4v6H6.5a1 1 0 0 1-1-1v-8.7l-1.2 1L3 10.8z"/></svg>Accueil</button>
- <button class="tab" id="tabL" type="button" aria-selected="false"><svg viewBox="0 0 26 24"><path d="M3 3h4.6v18H3zM9.2 3h4.6v18H9.2zM15.4 4.3l4.4-1.1 4.5 17.3-4.4 1.1z"/></svg>Bibliothèque</button>
+ <button class="tab" id="tabL" type="button" aria-selected="false"><svg viewBox="0 0 26 24"><path d="M3 3h4.6v18H3zM9.2 3h4.6v18H9.2zM15.4 4.3l4.4-1.1 4.5 17.3-4.4 1.1z"/></svg>Livres</button>
+ <button class="tab" id="tabT" type="button" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5zM10 7.6v6.8l5.6-3.4zM8 19.5h8v1.6H8z" fill-rule="evenodd"/></svg>Séries</button>
  <button class="tab" id="tabM" type="button" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Signets</button>
  <button class="tab" id="tabS" type="button" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>Recherche</button>
 </nav>
@@ -291,6 +328,7 @@ body.hasmini #note{bottom:calc(env(safe-area-inset-bottom) + 156px)}
    <button class="ib" id="chapBtn" type="button" aria-label="Chapitres"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
   </div>
   <div class="cover" id="cover"></div>
+  <div class="vbox" id="vbox"><video id="v" playsinline webkit-playsinline preload="metadata"></video><button class="fsb" id="fs" type="button" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div class="pt"><h2 id="pTitle"></h2><p id="chap"></p></div>
   <input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="Position">
   <div class="times"><span id="cur">0:00</span><span id="left">-0:00</span></div>
@@ -322,7 +360,7 @@ body.hasmini #note{bottom:calc(env(safe-area-inset-bottom) + 156px)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const a=$('a'),seek=$('seek');
+let a=$('a');const seek=$('seek');
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('lla:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lla:'+k,JSON.stringify(v))}catch{}}};
 let books=[],book=null,tracks=[],cur=-1,curTrack=null,url=null,dragging=false,lastSave=0,sleepLeft=0,sleepMode='0';
 let pos=LS.get('pos',{}),marks=LS.get('marks',[]),speed=+LS.get('speed',1),meta=LS.get('books',{});
@@ -344,7 +382,7 @@ const isImg=f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif)$/i.test(f.na
 const mime={mp3:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',wav:'audio/wav',webm:'audio/webm',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'};
 const dirOf=new WeakMap();
 /* Safari a besoin du bon type pour lire un fichier : on le précise d'après l'extension (sans copier le fichier) */
-const playable=f=>{const m=mime[(f.name.split('.').pop()||'').toLowerCase()];return m&&m.startsWith('audio/')&&f.type!==m?new Blob([f],{type:m}):f};
+const playable=(f,v)=>{const e=(f.name.split('.').pop()||'').toLowerCase(),m=v?vmime[e]:mime[e];return m&&/^(audio|video)\//.test(m)&&f.type!==m?new Blob([f],{type:m}):f};
 
 /* Messages */
 let noteT=0,stallT=0;
@@ -375,11 +413,11 @@ async function unzip(z){
   for(let x=o+46+nl;x<o+46+nl+xl;){const id=cd.getUint16(x,true),sz=cd.getUint16(x+2,true);if(id===1){let y=x+4;if(usz===0xffffffff){usz=u64(cd,y);y+=8}if(csz===0xffffffff){csz=u64(cd,y);y+=8}if(off===0xffffffff)off=u64(cd,y)}x+=4+sz}
   ents.push({name,fl,m,csz,usz,off});o+=46+nl+xl+cl;
  }
- const want=ents.filter(x=>!/\/$/.test(x.name)&&!/(^|\/)(__MACOSX|\.)/.test(x.name)&&mime[(x.name.split('.').pop()||'').toLowerCase()]);
- if(!want.length)throw new ZipErr('Aucun fichier audio dans « '+z.name+' » ('+ents.length+' élément'+(ents.length>1?'s':'')+' trouvé'+(ents.length>1?'s':'')+').');
+ const want=ents.filter(x=>!/\/$/.test(x.name)&&!/(^|\/)(__MACOSX|\.)/.test(x.name)&&(mime[(x.name.split('.').pop()||'').toLowerCase()]||vmime[(x.name.split('.').pop()||'').toLowerCase()]));
+ if(!want.length)throw new ZipErr('Aucun fichier audio ou vidéo dans « '+z.name+' » ('+ents.length+' élément'+(ents.length>1?'s':'')+' trouvé'+(ents.length>1?'s':'')+').');
  const out=[];
  for(const [k,x] of want.entries()){
-  const parts0=x.name.split('/'),base=parts0.pop(),type=mime[base.split('.').pop().toLowerCase()];
+  const parts0=x.name.split('/'),base=parts0.pop(),type=mime[base.split('.').pop().toLowerCase()]||vmime[base.split('.').pop().toLowerCase()];
   if(x.fl&1)throw new ZipErr('« '+z.name+' » est protégé par un mot de passe : décompressez-le sur votre appareil.');
   const lh=await rd(z,x.off,x.off+30),start=x.off+30+lh.getUint16(26,true)+lh.getUint16(28,true),raw=z.slice(start,start+x.csz);
   const lbl='Fichier '+(k+1)+' / '+want.length+' : « '+base+' »';
@@ -427,6 +465,11 @@ async function mp4meta(f){
    else if(it.ty==='\xa9nam')out.nam=td.decode(bytes).trim();
    else if(it.ty==='\xa9ART'||(it.ty==='aART'&&!out.art))out.art=td.decode(bytes).trim();
   }
+  {const u8=new Uint8Array(moov.buffer,moov.byteOffset,moov.byteLength);let vide=false;
+   for(let i=0;i+16<u8.length;i++)if(u8[i]===0x68&&u8[i+1]===0x64&&u8[i+2]===0x6c&&u8[i+3]===0x72&&u8[i+12]===0x76&&u8[i+13]===0x69&&u8[i+14]===0x64&&u8[i+15]===0x65){vide=true;break}
+   const mv=kids(0,moov.byteLength).find(x=>x.ty==='mvhd');let dur=0;
+   if(mv){const v1=moov.getUint8(mv.s)===1,ts=moov.getUint32(mv.s+(v1?20:12)),du=v1?Number(moov.getBigUint64(mv.s+24)):moov.getUint32(mv.s+16);dur=ts?du/ts:0}
+   out.vid=vide&&(dur>0?f.size*8/dur>350e3:true)}
   const ud=kids(0,moov.byteLength).find(x=>x.ty==='udta');
   if(ud)for(const k of kids(ud.s,ud.e)){if(k.e-k.s<4)continue;const l=moov.getUint16(k.s);if(l<=0||k.s+4+l>k.e)continue;const v=td.decode(new Uint8Array(moov.buffer,moov.byteOffset+k.s+4,l)).trim();if(k.ty==='\xa9alb'&&!out.alb)out.alb=v;else if(k.ty==='\xa9nam'&&!out.nam)out.nam=v;else if(k.ty==='\xa9ART'&&!out.art)out.art=v}
   if(!out.cover){const u=new Uint8Array(moov.buffer,moov.byteOffset,moov.byteLength);for(let i=4;i+16<u.length&&!out.cover;i++)if(u[i]===0x63&&u[i+1]===0x6f&&u[i+2]===0x76&&u[i+3]===0x72&&u[i+8]===0x64&&u[i+9]===0x61&&u[i+10]===0x74&&u[i+11]===0x61){const e=Math.min(u.length,i-4+moov.getUint32(i-4));if(e>i+20)out.cover=imgBlob(u.subarray(i+20,e))}}
@@ -503,16 +546,18 @@ function guessTitle(files){
  pre=pre.replace(/[\s\-–—.,:#(]*(chapitre|chapter|partie|part|ch|cd|disc|piste|track)?[\s\-–—.,:#(]*\d*$/i,'').trim();
  return pre.length>2?pre:n[0];
 }
-function plan(audio,imgs){
- const groups=new Map(),loose=[];
+function plan(audio,imgs,vidSet){
+ const groups=new Map(),loose=[],vloose=[];
  const dir=f=>dirOf.get(f)||(f.webkitRelativePath&&f.webkitRelativePath.includes('/')?f.webkitRelativePath.split('/').slice(0,-1).join('/'):'');
  for(const f of audio){
+  if(vidSet&&vidSet.has(f)){const sg=seriesGroup(f,dir(f));if(sg){if(!groups.has(sg.id))groups.set(sg.id,{id:sg.id,auto:sg.auto,files:[],dir:dir(f)});groups.get(sg.id).files.push(f)}else vloose.push(f);continue}
   if(/\.m4b$/i.test(f.name)){const id='m:'+keyOf(f);groups.set(id,{id,auto:clean(f.name),files:[f],dir:dir(f)});continue}
   const d=dir(f);
   if(d){const id='d:'+d;if(!groups.has(id))groups.set(id,{id,auto:d.split('/').pop(),files:[],dir:d});groups.get(id).files.push(f)}
   else loose.push(f);
  }
  if(loose.length){const t=guessTitle(loose),id='g:'+t.toLowerCase();groups.set(id,{id,auto:t,files:loose,dir:''})}
+ if(vloose.length){const t=tidy(guessTitle(vloose)),id='v:g:'+t.toLowerCase();groups.set(id,{id,auto:t,files:vloose,dir:''})}
  const gs=[...groups.values()];
  for(const im of imgs){const g=gs.find(g=>!g.img&&g.dir&&g.dir===dir(im)&&!g.id.startsWith('m:'))||gs.find(g=>!g.img&&g.dir&&g.dir===dir(im))||(gs.length===1?gs[0]:null);if(g)g.img=im}
  return gs;
@@ -521,7 +566,7 @@ function ingest(gs){
  for(const g of gs){
   let b=books.find(x=>x.id===g.id);
   if(!b){b={id:g.id,auto:g.auto,tracks:[],cover:null,coverUrl:null,mt:bm(g.id).mt||'',artist:bm(g.id).ar||''};books.push(b)}
-  for(const f of g.files){const k=keyOf(f),ex=b.tracks.find(t=>t.key===k);if(ex){if(!ex.file){ex.file=f;b.metaDone=false}}else b.tracks.push({key:k,name:clean(f.name),fname:f.name,file:f,dur:pos[k]?.d||0})}
+  for(const f of g.files){const k=keyOf(f),ex=b.tracks.find(t=>t.key===k);if(ex){if(!ex.file){ex.file=f;b.metaDone=false}}else b.tracks.push({key:k,name:trackName(b.id,f.name),fname:f.name,file:f,dur:pos[k]?.d||0})}
   b.tracks.sort((x,y)=>cmp(x.fname,y.fname));
   if(g.img)setBookCover(b,g.img);
   if(!bm(b.id).added)bm(b.id).added=Date.now()+books.indexOf(b);
@@ -532,12 +577,15 @@ async function addFiles(list,save=true){
  let files=[...list];
  for(const z of files.filter(isZip)){try{files=files.concat(await unzip(z))}catch(e){const go=Math.round(z.size/1048576);note(e instanceof ZipErr?e.message:(e&&e.name==='NotReadableError'||/I\/O|read/i.test(e&&e.message)?'Le téléphone n\'arrive pas à lire « '+z.name+' » ('+go+' Mo) depuis cette page. Décompressez-le dans l\'appli Fichiers (copiez-le dans « Sur mon iPhone », puis touchez-le), et ajoutez ici les fichiers .m4b obtenus.':'Impossible d\'ouvrir le ZIP « '+z.name+' » ('+(e&&e.message||e)+'). Décompressez-le sur votre appareil puis ajoutez les fichiers audio.'))}}
  files=files.filter(f=>!isZip(f));
- const audio=files.filter(isAudio),imgs=files.filter(isImg);
+ const kinds=await Promise.all(files.map(f=>isImg(f)?'':kindOf(f))),vidSet=new Set(files.filter((f,i)=>kinds[i]==='v'));
+ const audio=files.filter((f,i)=>kinds[i]==='a'||kinds[i]==='v'),imgs=files.filter(isImg);
+ const bad=[...vidSet].filter(f=>noIphone(f.name));
+ if(bad.length&&/iPhone|iPad|iPod/.test(navigator.userAgent)){note('Le format '+[...new Set(bad.map(f=>'.'+extOf(f.name)))].join(', ')+' ne se lit pas sur iPhone ('+bad.length+' fichier'+(bad.length>1?'s':'')+' ignoré'+(bad.length>1?'s':'')+'). Il faut la version MP4 de ces vidéos.');for(const f of bad){vidSet.delete(f);audio.splice(audio.indexOf(f),1)}if(!audio.length)return}
  if(!audio.length&&!imgs.length){const bad=[...list].filter(f=>!isZip(f));if(bad.length)note('Fichier non reconnu comme audio : '+bad.slice(0,3).map(f=>'« '+f.name+' »'+(f.type?' ('+f.type+')':'')).join(', ')+'. Formats acceptés : MP3, M4B, M4A, MP4, AAC, OGG, OPUS, FLAC, WAV, ZIP.');return}
  if(!audio.length){if(book){setBookCover(book,imgs[0]);drawCover();render();if(save){try{await idb('readwrite',st=>st.put({id:'cover:'+book.id,file:imgs[0],book:book.id,auto:book.auto}))}catch{}}note('Pochette ajoutée à « '+titleOf(book)+' ».')}return}
  const rest=[],revived=[];
  for(const f of audio){const k=keyOf(f);let hit=false;for(const b of books){const t=b.tracks.find(t=>t.key===k);if(t){hit=true;if(!t.file){t.file=f;b.metaDone=false;revived.push({f,b})}break}}if(!hit)rest.push(f)}
- const gs=rest.length?plan(rest,imgs):[],nb=books.length;
+ const gs=rest.length?plan(rest,imgs,vidSet):[],nb=books.length;
  ingest(gs);
  const added=books.length-nb;
  if(curTrack&&curTrack.file&&!url)load(cur,false);
@@ -560,7 +608,7 @@ async function probe(){
  if(probing)return;probing=true;
  for(const b of books)for(const t of b.tracks){
   if(t.dur||!t.file)continue;
-  t.dur=await new Promise(r=>{const x=new Audio(),u=URL.createObjectURL(playable(t.file));const done=v=>{URL.revokeObjectURL(u);r(v)};x.preload='metadata';x.onloadedmetadata=()=>done(isFinite(x.duration)?x.duration:0);x.onerror=()=>done(0);x.src=u});
+  t.dur=await new Promise(r=>{const x=new Audio(),u=URL.createObjectURL(playable(t.file,isV(b)));const done=v=>{URL.revokeObjectURL(u);r(v)};x.preload='metadata';x.onloadedmetadata=()=>done(isFinite(x.duration)?x.duration:0);x.onerror=()=>done(0);x.src=u});
   pos[t.key]={t:pos[t.key]?.t||0,d:t.dur};
   render();
  }
@@ -571,6 +619,7 @@ async function readMeta(){
  if(reading)return;reading=true;
  for(const b of books){
   const t=b.tracks[0];if(b.metaDone||!t||!t.file)continue;b.metaDone=true;
+  if(isV(b)){if(!b.cover)await thumb(b);continue}
   const m=/\.(m4b|m4a|mp4|aac|3gp)$/i.test(t.fname)?await mp4meta(t.file):/\.flac$/i.test(t.fname)?await flacmeta(t.file):await id3meta(t.file);if(!m)continue;
   const mt=b.tracks.length===1?(m.alb||m.nam):(m.alb||'');
   if(mt){b.mt=mt;bm(b.id).mt=mt}
@@ -598,7 +647,7 @@ function addGhosts(list){
   if(!g||!g.id||g.id==='demo'||!Array.isArray(g.t))continue;
   let b=books.find(x=>x.id===g.id);
   if(!b){b={id:g.id,auto:g.auto||'',tracks:[],cover:null,coverUrl:null,mt:bm(g.id).mt||'',artist:bm(g.id).ar||''};books.push(b)}
-  for(const [k,fn] of g.t){if(typeof k==='string'&&typeof fn==='string'&&!b.tracks.some(t=>t.key===k))b.tracks.push({key:k,name:clean(fn),fname:fn,file:null,dur:pos[k]?.d||0})}
+  for(const [k,fn] of g.t){if(typeof k==='string'&&typeof fn==='string'&&!b.tracks.some(t=>t.key===k))b.tracks.push({key:k,name:trackName(b.id,fn),fname:fn,file:null,dur:pos[k]?.d||0})}
   b.tracks.sort((x,y)=>cmp(x.fname,y.fname));
  }
 }
@@ -646,7 +695,8 @@ function openBook(b,play){
  if(!b)return;
  if(book===b){if(play&&a.paused)toggle();return}
  if(curTrack)savePos(true);
- a.pause();book=b;tracks=b.tracks;cur=-1;curTrack=null;if(b.id!=='demo')LS.set('book',b.id);
+ a.pause();{const w=isV(b)?$('v'):$('a');if(w!==a){a.removeAttribute('src');a.load();a=w;a.volume=+$('vol').value}}
+ book=b;tracks=b.tracks;cur=-1;curTrack=null;applyKind();if(b.id!=='demo')LS.set('book',b.id);
  const last=bm(b.id).last||LS.get('last',''),i=tracks.findIndex(t=>t.key===last);
  drawCover();load(i>=0?i:0,play);media();
 }
@@ -688,7 +738,7 @@ function load(i,play,at){
   if(play)askFile();
   return;
  }
- url=URL.createObjectURL(playable(t.file));a.src=url;
+ url=URL.createObjectURL(playable(t.file,isV(book)));a.src=url;
  a.addEventListener('loadedmetadata',()=>{
   if(isFinite(a.duration)){t.dur=a.duration}
   let s=at??pos[t.key]?.t??0;if(s>=(t.dur||Infinity)-2)s=0;
@@ -705,15 +755,15 @@ function prev(){if(cur<0)return;if(a.currentTime>5||cur===0){a.currentTime=0;tic
 function next(){if(cur<tracks.length-1)load(cur+1,!a.paused,0)}
 
 
-a.addEventListener('timeupdate',()=>{tick();savePos(false)});
-a.addEventListener('play',()=>{setPlayIcon();render();if(book){bm(book.id).played=Date.now();saveMeta()}});
-a.addEventListener('pause',()=>{setPlayIcon();savePos(true);syncNow();render()});
-a.addEventListener('ended',()=>{
+for(const el of[$('a'),$('v')])el.addEventListener('timeupdate',e=>{if(e.target!==a)return;tick();savePos(false)});
+for(const el of[$('a'),$('v')])el.addEventListener('play',e=>{if(e.target!==a)return;setPlayIcon();render();if(book){bm(book.id).played=Date.now();saveMeta()}});
+for(const el of[$('a'),$('v')])el.addEventListener('pause',e=>{if(e.target!==a)return;setPlayIcon();savePos(true);syncNow();render()});
+for(const el of[$('a'),$('v')])el.addEventListener('ended',e=>{if(e.target!==a)return;
  pos[curTrack.key]={t:curTrack.dur,d:curTrack.dur};LS.set('pos',pos);
  if(sleepMode==='ch'){stopSleep();setPlayIcon();render();note('Minuterie : lecture arrêtée à la fin du chapitre.');return}
  if(cur<tracks.length-1)load(cur+1,true,0);else{render();note('Fin de « '+titleOf(book)+' ».')}
 });
-a.addEventListener('error',()=>{if(a.src)note(a.error&&a.error.code===2?'Le téléphone n\'arrive pas à lire « '+(curTrack?.fname||'ce fichier')+' ». S\'il vient de Google Drive, copiez-le d\'abord dans « Sur mon iPhone » avec l\'appli Fichiers, puis rajoutez-le.':'« '+(curTrack?.fname||'Ce fichier')+' » ne peut pas être lu par ce navigateur (erreur '+(a.error?a.error.code:'?')+(curTrack?.file?.type?', type '+curTrack.file.type:'')+').')});
+for(const el of[$('a'),$('v')])el.addEventListener('error',e=>{if(e.target!==a)return;if(a.src&&curTrack&&noIphone(curTrack.fname)){note('« '+curTrack.fname+' » est au format .'+extOf(curTrack.fname)+', que l\'iPhone ne sait pas lire. Il faut la version MP4 de cette vidéo.');return}if(a.src)note(a.error&&a.error.code===2?'Le téléphone n\'arrive pas à lire « '+(curTrack?.fname||'ce fichier')+' ». S\'il vient de Google Drive, copiez-le d\'abord dans « Sur mon iPhone » avec l\'appli Fichiers, puis rajoutez-le.':'« '+(curTrack?.fname||'Ce fichier')+' » ne peut pas être lu par ce navigateur (erreur '+(a.error?a.error.code:'?')+(curTrack?.file?.type?', type '+curTrack.file.type:'')+').')});
 
 seek.addEventListener('input',()=>{dragging=true;const d=+seek.max||1;seek.style.setProperty('--p',(seek.value/d*100)+'%');tick()});
 seek.addEventListener('change',()=>{dragging=false;if(cur>=0){if(url)a.currentTime=+seek.value;else{pos[curTrack.key]={t:+seek.value,d:curTrack.dur,u:Date.now()};queueSync(true)}}tick();savePos(true)});
@@ -760,12 +810,13 @@ function render(){
  const miss=books.filter(b=>b.tracks.some(t=>!t.file));
  $('ghost').hidden=!miss.length;
  $('ghostTxt').textContent=miss.length?(miss.length===1?'« '+titleOf(miss[0])+' » est à rajouter':miss.length+' livres sont à rajouter')+' : le fichier n\'est plus dans la mémoire de l\'application. Vos positions et signets sont gardés : sélectionnez vos fichiers (tous d\'un coup) pour reprendre où vous en étiez.':'';
- $('libHead').hidden=!books.length;
- $('libCount').textContent=books.length+' livre'+(books.length>1?'s':'');
+ const lb=books.filter(b=>!isV(b));
+ $('libHead').hidden=!lb.length;
+ $('libCount').textContent=lb.length+' livre'+(lb.length>1?'s':'');
  $('sortLbl').textContent=SORTS[sortBy];
- $('lib').innerHTML=sorted().map(card).join('');
- $('libNone').hidden=books.length>0;
- renderHome();renderSearch();
+ $('lib').innerHTML=sorted().filter(b=>!isV(b)).map(card).join('');
+ $('libNone').hidden=lb.length>0;
+ renderHome();renderSearch();renderTV();
  $('tracks').innerHTML=tracks.map((t,i)=>{
   const p=pos[t.key],d=t.dur||p?.d||0,tt2=i===cur?((url&&a.currentTime)||p?.t||0):(p?.t||0),done=d&&tt2>=d-2;
   return `<li class="row${i===cur?' on':''}${done&&i!==cur?' done':''}" data-i="${i}"><span class="n">${i+1}</span><span class="t" title="${esc(t.fname)}">${esc(t.name)}</span><span class="d">${done&&i!==cur?'Écouté':d?fmt(d):'…'}</span><button class="x" type="button" data-rm="${i}" aria-label="Retirer ${esc(t.name)}">×</button><div class="bar"><i style="width:${d?Math.min(100,tt2/d*100):0}%"></i></div></li>`}).join('');
@@ -778,20 +829,22 @@ function render(){
 function card(b){
  const s=stats(b),t=titleOf(b),on=b===book,ms=b.tracks.some(x=>!x.file);
  const tag=ms?'À rajouter':on&&!a.paused?'En écoute':s.pc>=99?'Terminé':s.pc>0?Math.round(s.pc)+' %':s.total?hrs(s.total):'Nouveau';
- return `<li class="bk${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-open="${esc(b.id)}" aria-label="Écouter ${esc(t)}${b.artist?', '+esc(b.artist):''}"><span class="mc" style="background:${coverBg(t)}">${b.coverUrl?imgOf(b):`<span class="ct">${esc(t)}</span>`}${on&&!a.paused?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>':''}</span></button><span class="brow"><span class="tag">${tag}</span>${HP}<button class="dots" type="button" data-menu="${esc(b.id)}" aria-label="Options pour ${esc(t)}">${DOTS}</button></span>${s.pc>0&&s.pc<99&&!ms?`<span class="bb"><i style="width:${s.pc}%"></i></span>`:''}</li>`;
+ return `<li class="bk${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-open="${esc(b.id)}" aria-label="${isV(b)?'Regarder':'Écouter'} ${esc(t)}${b.artist?', '+esc(b.artist):''}"><span class="mc" style="background:${coverBg(t)}">${b.coverUrl?imgOf(b):`<span class="ct">${esc(t)}</span>`}${on&&!a.paused?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>':''}</span></button><span class="brow"><span class="tag">${tag}</span>${isV(b)?'':HP}<button class="dots" type="button" data-menu="${esc(b.id)}" aria-label="Options pour ${esc(t)}">${DOTS}</button></span>${s.pc>0&&s.pc<99&&!ms?`<span class="bb"><i style="width:${s.pc}%"></i></span>`:''}</li>`;
 }
 function renderHome(){
- const st=b=>stats(b).pc,by=(f,o)=>books.filter(f).sort(o||sorters.tome),sh=[];
+ const lb=books.filter(b=>!isV(b)),st=b=>stats(b).pc,by=(f,o)=>lb.filter(f).sort(o||sorters.tome),sh=[];
  const going=by(b=>b!==book&&st(b)>0&&st(b)<99,sorters.recent);
  if(going.length)sh.push(['En cours','Les livres que vous avez commencés.',going,'recent']);
  const fresh=by(b=>st(b)===0&&b!==book);
  if(fresh.length)sh.push(['À écouter','Les livres que vous n\'avez pas encore commencés.',fresh,'tome']);
- const art={};for(const b of books)if(b.artist){const k=b.artist.split(',')[0].trim();(art[k]=art[k]||[]).push(b)}
+ const art={};for(const b of lb)if(b.artist){const k=b.artist.split(',')[0].trim();(art[k]=art[k]||[]).push(b)}
  for(const [k,v] of Object.entries(art).sort((x,y)=>y[1].length-x[1].length))if(v.length>1)sh.push([k,v.length+' livres, dans l\'ordre des tomes.',v.sort(sorters.tome),'auteur']);
- if(books.length>2)sh.push(['Ajoutés récemment','Les derniers livres arrivés dans votre bibliothèque.',[...books].sort((x,y)=>(bm(y.id).added||0)-(bm(x.id).added||0)).slice(0,12),'ajout']);
+ if(lb.length>2)sh.push(['Ajoutés récemment','Les derniers livres arrivés dans votre bibliothèque.',[...lb].sort((x,y)=>(bm(y.id).added||0)-(bm(x.id).added||0)).slice(0,12),'ajout']);
  const fin=by(b=>st(b)>=99);
  if(fin.length)sh.push(['Terminés','Les livres que vous avez fini d\'écouter.',fin,'prog']);
- $('shelves').innerHTML=sh.map(([h,p,list,sort])=>`<section class="shelf"><div class="pad"><div class="shtop"><button class="shh" type="button" data-sort="${sort}"><h2>${esc(h)}</h2>${CHEV}</button>${NAVS}</div><p class="shp">${esc(p)}</p></div><ul class="rail">${list.map(card).join('')}</ul></section>`).join('');
+ const tv=books.filter(isV).sort((x,y)=>(bm(y.id).played||0)-(bm(x.id).played||0)||cmp(titleOf(x),titleOf(y)));
+ if(tv.length)sh.splice(Math.min(1,sh.length),0,['Séries','Vos épisodes, saison par saison.',tv,'tv']);
+ $('shelves').innerHTML=sh.map(([h,p,list,sort])=>`<section class="shelf"><div class="pad"><div class="shtop"><button class="shh" type="button" ${sort==='tv'?'data-gotab="T"':`data-sort="${sort}"`}><h2>${esc(h)}</h2>${CHEV}</button>${NAVS}</div><p class="shp">${esc(p)}</p></div><ul class="rail${sort==='tv'?' wide':''}">${list.map(sort==='tv'?tvcard:card).join('')}</ul></section>`).join('');
 }
 function renderSearch(){
  const raw=$('q').value.trim(),norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),nq=norm(raw);
@@ -801,6 +854,79 @@ function renderSearch(){
  $('resNone').textContent=!books.length?'Votre bibliothèque est vide.':raw?'Aucun livre ne correspond à « '+raw+' ».':'Tapez un titre, un auteur ou un numéro de tome.';
 }
 $('q').addEventListener('input',renderSearch);
+/* Séries vidéo */
+const isV=b=>!!b&&String(b.id).startsWith('v:');
+const vmime={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',avi:'video/x-msvideo',webm:'video/webm',wmv:'video/x-ms-wmv',ts:'video/mp2t',m2ts:'video/mp2t',mpg:'video/mpeg',mpeg:'video/mpeg',flv:'video/x-flv','3gp':'video/3gpp'};
+const extOf=n=>(String(n).split('.').pop()||'').toLowerCase();
+const noIphone=n=>/^(mkv|avi|wmv|flv|mpg|mpeg|ts|m2ts)$/.test(extOf(n));
+async function kindOf(f){
+ const e=extOf(f.name);
+ if(/^(m4v|mov|mkv|avi|wmv|flv|mpg|mpeg|ts|m2ts)$/.test(e))return 'v';
+ if(e==='mp4'||e==='3gp'){const m=await mp4meta(f);if(m&&m.vid!=null)return m.vid?'v':'a';return f.type.startsWith('video/')&&e!=='3gp'?'v':isAudio(f)?'a':''}
+ if(e==='webm')return f.type.startsWith('video/')?'v':'a';
+ if(isAudio(f))return 'a';
+ return f.type.startsWith('video/')?'v':'';
+}
+const JUNK=/^(\d{3,4}p|[xh]\.?26[45]|hevc|avc|web(-?dl|rip)?|hdtv|hdrip|bluray|blu-ray|bdrip|brrip|dvdrip|dvd|french|truefrench|vostfr|vost|vff|vfq|vf|vo|multi|subfrench|aac\d*|ac3|eac3|dd\d?|dts|proper|repack|internal|amzn|nf|dsnp|10bit|hdr|uhd|4k|fr|en|eng)$/i;
+const tidy=s=>fixTxt(s).replace(/[._]+/g,' ').replace(/\s+/g,' ').trim();
+function epInfo(fname){
+ const base=fixTxt(fname).replace(/\.[^.]+$/,'');
+ const m=base.match(/^(.*?)[\s._\-\[(]*(?:[Ss](?:aison|eason)?[\s._]*(\d{1,2})[\s._\-]*(?:[Ee](?:p(?:isode)?)?|[Xx])[\s._]*(\d{1,3}))(.*)$/)||base.match(/^(.*?)[\s._\-]+(\d{1,2})x(\d{2,3})(.*)$/);
+ if(!m)return null;
+ let show=tidy(m[1]).replace(/[\s\-–—:]+$/,'').replace(/\s*[\[(]?(19|20)\d{2}[\])]?$/,'').trim();
+ const words=tidy(m[4].replace(/^[\s._\-\])]+/,'')).split(' '),t=[];
+ for(const w of words){if(JUNK.test(w)||/^\[|^-[A-Za-z0-9]+$/.test(w))break;t.push(w)}
+ let title=t.join(' ').replace(/^[\-–—:\s]+|[\-–—:\s]+$/g,'');
+ return {show,season:+m[2],ep:+m[3],title};
+}
+function epName(fname){const i=epInfo(fname);return i?'Épisode '+i.ep+(i.title?' · '+i.title:''):tidy(fname.replace(/\.[^.]+$/,''))}
+const trackName=(id,fn)=>String(id).startsWith('v:')?epName(fn):clean(fn);
+function seriesGroup(f,dir){
+ const i=epInfo(f.name);
+ if(i&&i.show)return {id:'v:'+i.show.toLowerCase()+'|'+i.season,auto:i.show+' · Saison '+i.season};
+ if(dir){const d=dir.split('/').pop();return {id:'v:d:'+dir,auto:tidy(d)}}
+ return null;
+}
+/* Image d'un épisode, prise au milieu du début */
+const thumbing=new Set();
+function thumb(b){return new Promise(res=>{
+ const t=b.tracks.find(x=>x.file&&!noIphone(x.fname));if(!t||b.cover||thumbing.has(b.id))return res();thumbing.add(b.id);
+ const v=document.createElement('video'),u=URL.createObjectURL(playable(t.file,true));let done=false,tries=0;
+ const fin=blob=>{if(done)return;done=true;clearTimeout(to);thumbing.delete(b.id);try{v.pause();v.removeAttribute('src');v.load()}catch{}URL.revokeObjectURL(u);
+  if(blob&&!b.cover){setBookCover(b,blob);idb('readwrite',st=>st.put({id:'cover:'+b.id,file:blob,book:b.id,auto:b.auto})).catch(()=>{});if(b===book)drawCover();render()}res()};
+ const to=setTimeout(()=>fin(null),20000);
+ const at=()=>{const d=isFinite(v.duration)?v.duration:0;return d?Math.min(d*(.12+tries*.1),240+tries*90):30+tries*60};
+ v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+ v.onloadedmetadata=()=>{try{v.currentTime=at()}catch{fin(null)}};
+ v.onseeked=()=>{try{
+  const w=480,h=Math.round(w*(v.videoHeight||9)/(v.videoWidth||16)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(v,0,0,w,h);
+  const px=x.getImageData(0,0,w,h).data;let s=0;for(let i=0;i<px.length;i+=4*97)s+=px[i]+px[i+1]+px[i+2];
+  if(s/(px.length/(4*97))/3<18&&tries<3){tries++;v.currentTime=at();return}
+  c.toBlob(bl=>fin(bl),'image/jpeg',.82)}catch{fin(null)}};
+ v.onerror=()=>fin(null);
+ v.src=u;const p=v.play&&v.play();if(p&&p.then)p.then(()=>v.pause()).catch(()=>{});
+})}
+function tvcard(b){
+ const s=stats(b),t=titleOf(b),on=b===book,ms=b.tracks.some(x=>!x.file),n=b.tracks.length;
+ const sub=ms?'À rajouter':on&&!a.paused?'En lecture':s.pc>=99?'Vue en entier':n+' épisode'+(n>1?'s':'')+(s.pc>0?' · '+Math.round(s.pc)+' %':'');
+ return `<li class="tv${on?' on':''}${ms?' missing':''}"><button class="go" type="button" data-open="${esc(b.id)}" aria-label="Regarder ${esc(t)}"><span class="th" style="background:${coverBg(t)}">${b.coverUrl?imgOf(b):`<span class="ct">${esc(t)}</span>`}${on&&!a.paused?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>':''}</span></button><span class="tvr"><span class="tvt"><b>${esc(t)}</b><small>${esc(sub)}</small></span><button class="dots" type="button" data-menu="${esc(b.id)}" aria-label="Options pour ${esc(t)}">${DOTS}</button></span>${s.pc>0&&s.pc<99&&!ms?`<span class="bb"><i style="width:${s.pc}%"></i></span>`:''}</li>`;
+}
+function renderTV(){
+ const tv=books.filter(isV).sort((x,y)=>cmp(titleOf(x),titleOf(y)));
+ $('tvl').innerHTML=tv.map(tvcard).join('');
+ $('tvEmpty').hidden=tv.length>0;
+}
+function applyKind(){
+ const v=isV(book);document.body.classList.toggle('vid',v);
+ $('chaps').querySelector('h3').textContent=v?'Épisodes':'Chapitres';
+ $('chapBtn').setAttribute('aria-label',v?'Épisodes':'Chapitres');
+ $('prev').setAttribute('aria-label',v?'Épisode précédent':'Chapitre précédent');
+ $('next').setAttribute('aria-label',v?'Épisode suivant':'Chapitre suivant');
+ const o=$('sleep').querySelector('option[value=ch]');if(o)o.textContent=v?'Fin épisode':'Fin chapitre';
+}
+$('fs').onclick=()=>{try{if(a.webkitEnterFullscreen)a.webkitEnterFullscreen();else if(a.requestFullscreen)a.requestFullscreen()}catch{}};
+$('v').addEventListener('click',()=>{if(a===$('v'))toggle()});
+$('tvl').addEventListener('click',onCards);
 function drawCover(){
  const c=$('cover'),t=book?titleOf(book):'Votre livre';
  c.style.background=coverBg(t);
@@ -826,7 +952,7 @@ function tick(){
  const done=tracks.slice(0,cur).reduce((s,x)=>s+(x.dur||pos[x.key]?.d||0),0)+t;
  const pc=total?Math.min(100,done/total*100):0,rest=total?hrs((total-done)/speed)+' restantes':'';
  $('bookbar').style.width=pc+'%';
- $('meta').textContent=(tracks.length>1?'Chapitre '+(cur+1)+' sur '+tracks.length+' · ':'')+Math.round(pc)+' %'+(rest?' · '+rest:'')+(speed!==1?' à '+String(speed).replace('.',',')+'×':'')+(curTrack.file?'':' · fichier à rajouter');
+ $('meta').textContent=(tracks.length>1?(isV(book)?'Épisode ':'Chapitre ')+(cur+1)+' sur '+tracks.length+' · ':'')+Math.round(pc)+' %'+(rest?' · '+rest:'')+(speed!==1?' à '+String(speed).replace('.',',')+'×':'')+(curTrack.file?'':' · fichier à rajouter');
  $('miniBar').style.width=(d?t/d*100:0)+'%';
  $('nowBar').style.width=pc+'%';
  $('nowSub').textContent=(curTrack.file?'':'À rajouter · ')+Math.round(pc)+' %'+(rest?' · '+rest:'');
@@ -874,7 +1000,7 @@ $('pickCover').onchange=async()=>{const f=$('pickCover').files[0],b=coverFor;cov
 function bookMenu(b){
  if(!b)return;
  sheetMenu(titleOf(b),[
-  {label:book===b&&!a.paused?'Mettre en pause':'Écouter',bold:true,fn:()=>{if(book===b&&!a.paused){a.pause();return}openBook(b,true);if(curTrack&&curTrack.file)openSheet()}},
+  {label:book===b&&!a.paused?'Mettre en pause':isV(b)?'Regarder':'Écouter',bold:true,fn:()=>{if(book===b&&!a.paused){a.pause();return}openBook(b,true);if(curTrack&&curTrack.file)openSheet()}},
   {label:b.cover?'Changer la pochette…':'Choisir une pochette…',fn:()=>{coverFor=b;$('pickCover').value='';$('pickCover').click()}},
   {label:'Renommer…',fn:()=>sheetMenu('Renommer « '+titleOf(b)+' »',[{input:true,value:titleOf(b),label:'Enregistrer',fn:v=>{bm(b.id).title=(v||'').trim();saveMeta();drawCover();render();media()}}])},
   stats(b).pc>=99?{label:'Recommencer depuis le début',fn:()=>setAll(b,false)}:{label:'Marquer comme terminé',fn:()=>setAll(b,true)},
@@ -901,12 +1027,14 @@ async function clearAll(){
 }
 function onCards(e){
  const nv=e.target.closest('[data-nav]');if(nv){const rail=nv.closest('.shelf').querySelector('.rail');rail.scrollBy({left:+nv.dataset.nav*rail.clientWidth*.8,behavior:reduce()?'auto':'smooth'});return}
+ const gt=e.target.closest('[data-gotab]');if(gt){showTab(gt.dataset.gotab);scrollTo(0,0);return}
  const so=e.target.closest('[data-sort]');if(so){sortBy=so.dataset.sort;LS.set('sort',sortBy);render();showTab('L');scrollTo(0,0);return}
 
  const mn=e.target.closest('[data-menu]');if(mn){bookMenu(books.find(x=>x.id===mn.dataset.menu));return}
  const go=e.target.closest('[data-open]');if(!go)return;
  const b=books.find(x=>x.id===go.dataset.open);if(!b)return;
  if(book===b&&curTrack&&!curTrack.file){askFile();return}
+ if(isV(b)){openBook(b,false);if(curTrack&&curTrack.file){openSheet();if(a.paused&&tracks.length>1){$('chaps').hidden=false;setTimeout(()=>document.querySelector('.row.on')?.scrollIntoView({block:'center'}),50)}}else if(curTrack)askFile();return}
  openBook(b,true);if(curTrack&&curTrack.file)openSheet();
 }
 for(const id of['lib','shelves','res'])$(id).addEventListener('click',onCards);
@@ -929,8 +1057,8 @@ $('marks').onclick=e=>{
 };
 $('marks').addEventListener('change',e=>{const id=e.target.dataset.note;if(!id)return;const m=marks.find(x=>x.id===id);if(m){m.note=e.target.value;LS.set('marks',marks);queueSync(true)}});
 
-function showTab(w){if(!['H','L','M','S'].includes(w))w='H';for(const k of['H','L','M','S'])$('tab'+k).setAttribute('aria-selected',w===k);$('vHome').hidden=w!=='H';$('vLib').hidden=w!=='L';$('vMarks').hidden=w!=='M';$('vSearch').hidden=w!=='S';LS.set('tab',w)}
-for(const k of['H','L','M','S'])$('tab'+k).onclick=()=>{const was=$('tab'+k).getAttribute('aria-selected')==='true';showTab(k);scrollTo(0,0);if(k==='S'&&!was)setTimeout(()=>$('q').focus(),60)};
+function showTab(w){if(!['H','L','T','M','S'].includes(w))w='H';for(const k of['H','L','T','M','S'])$('tab'+k).setAttribute('aria-selected',w===k);$('vHome').hidden=w!=='H';$('vLib').hidden=w!=='L';$('vTV').hidden=w!=='T';$('vMarks').hidden=w!=='M';$('vSearch').hidden=w!=='S';LS.set('tab',w)}
+for(const k of['H','L','T','M','S'])$('tab'+k).onclick=()=>{const was=$('tab'+k).getAttribute('aria-selected')==='true';showTab(k);scrollTo(0,0);if(k==='S'&&!was)setTimeout(()=>$('q').focus(),60)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('as').hidden)closeMenu();else if(!$('chaps').hidden)$('chaps').hidden=true;else closeSheet()}});
 
 /* Fichiers : sélection et glisser-déposer */
