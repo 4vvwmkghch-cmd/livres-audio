@@ -1303,6 +1303,8 @@ function playEp(se,i){
 function showMenu(k){const s=shows().find(x=>x.k===k);if(!s)return;
  sheetMenu(s.title,[
   {label:'Ouvrir',bold:true,fn:()=>openShow(k)},
+  ...(s.seasons.includes(book)&&curTrack&&isMkv(curTrack.fname)&&mkvMem.get(curTrack.key)&&mkvMem.get(curTrack.key).aud.length>1?[{label:'Langue audio…',fn:()=>{const R=mkvMem.get(curTrack.key),b=book,now=mkvPick(R,b);
+   sheetMenu('Langue audio',R.aud.map(x=>({label:x.label,check:x.ix===now,fn:()=>{bm(b.id).alang=x.label;saveMeta();if(x.ix!==now)load(cur,!a.paused,a.currentTime)}})))}}]:[]),
   {label:'Choisir une pochette…',fn:()=>{coverFor=s.seasons;$('pickCover').value='';$('pickCover').click()}},
   {label:'Retirer la série',danger:true,fn:()=>sheetMenu('Retirer « '+s.title+' » ? Vos positions sont gardées si vous la rajoutez.',[{label:'Retirer',danger:true,fn:async()=>{for(const b of s.seasons)await removeBook(b);tvSel=null;render()}}])}
  ]);
