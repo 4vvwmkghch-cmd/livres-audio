@@ -273,7 +273,7 @@ body.vid #cover{display:none}
    </div>
   </div>
   <div id="shelves"></div>
-  <p class="ver">Version 10</p>
+  <p class="ver">Version 11</p>
  </section>
  <section id="vLib" hidden>
   <div class="pad">
@@ -748,7 +748,7 @@ function load(i,play,at){
   if(play)askFile();
   return;
  }
- const go=src=>{url=URL.createObjectURL(src);a.src=url;
+ const go=src=>{url=URL.createObjectURL(src);a.src=url;if(isV(book)){const me=t,u0=url;setTimeout(()=>{if(curTrack===me&&url===u0&&!a.paused&&a.currentTime<0.2&&!a.error)note('La vidéo ne démarre pas (code '+a.readyState+'-'+a.networkState+(isMkv(t.fname)?'-mkv':'')+'). Fais une capture de ce message.')},20000)}
  a.addEventListener('loadedmetadata',()=>{
   if(isFinite(a.duration)){t.dur=a.duration}
   let s=at??pos[t.key]?.t??0;if(s>=(t.dur||Infinity)-2)s=0;
@@ -1076,11 +1076,14 @@ function mkvMp4(R,f,aIx){
  const V=R.T.findIndex(t=>t&&t.type==='v'),sel=[V];if(aIx!=null&&R.T[aIx])sel.push(aIx);
  const n=R.ord.length,cnt=sel.map(()=>0),sizes=sel.map(i=>new Uint32Array(R.T[i].d.length)),offs=sel.map(i=>new Float64Array(R.T[i].d.length)),pos=new Int8Array(R.T.length).fill(-1);
  sel.forEach((i,k)=>pos[i]=k);
- let mdat=0;
+ let mdat=0,lo=Infinity,hi=0;
+ const inPlace=!sel.some(i=>R.T[i].pre);
+ if(inPlace)for(let i=0;i<n;i++){if(pos[R.ord[i]]<0)continue;lo=Math.min(lo,R.off[i]);hi=Math.max(hi,R.off[i]+R.len[i])}
  const build=base=>{
   cnt.fill(0);let run=0;
-  for(let i=0;i<n;i++){const k=pos[R.ord[i]];if(k<0)continue;const T=R.T[sel[k]],sz=R.len[i]+(T.pre?T.pre.length:0),j=cnt[k]++;sizes[k][j]=sz;offs[k][j]=base+run;run+=sz}
-  mdat=run;
+  for(let i=0;i<n;i++){const k=pos[R.ord[i]];if(k<0)continue;const T=R.T[sel[k]],sz=R.len[i]+(T.pre?T.pre.length:0),j=cnt[k]++;sizes[k][j]=sz;
+   if(inPlace)offs[k][j]=base+R.off[i]-lo;else{offs[k][j]=base+run;run+=sz}}
+  mdat=inPlace?hi-lo:run;
   const M=B_U8(0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x40,0,0,0);
   const tdur=Math.ceil(R.dur*1000);
   const traks=sel.map((ix,k)=>{const T=R.T[ix],N=cnt[k],vid=T.type==='v';
@@ -1104,6 +1107,7 @@ function mkvMp4(R,f,aIx){
  let moov=build(0);const big=()=>mdat+8>=4294967296,hl=()=>big()?16:8;
  moov=build(ftyp.length+moov.length+hl());
  const mh=big()?B_cat([B32(1),BS('mdat'),B64(mdat+16)]):B_cat([B32(mdat+8),BS('mdat')]);
+ if(inPlace)return new Blob([ftyp,moov,mh,f.slice(lo,hi)],{type:'video/mp4'});
  const parts=[ftyp,moov,mh];let s=-1,e=-1;
  const flush=()=>{if(s>=0)parts.push(f.slice(s,e));s=e=-1};
  for(let i=0;i<n;i++){const k=pos[R.ord[i]];if(k<0)continue;const T=R.T[sel[k]],o=R.off[i],l=R.len[i];
