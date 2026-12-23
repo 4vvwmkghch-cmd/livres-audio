@@ -248,6 +248,9 @@ body.vid #cover{display:none}
 .tab{min-width:0;font-size:13px}
 .tab svg{width:26px;height:24px}
 .tvtip{color:var(--mut);font-size:15px;margin:0 0 18px}
+.ah{grid-column:1/-1;list-style:none;margin:10px 0 -10px}
+.ah:first-child{margin-top:0}
+.ah h3{margin:0;font-family:var(--serif);font-size:24px;line-height:1.15}
 </style>
 </head>
 <body>
@@ -366,7 +369,7 @@ let books=[],book=null,tracks=[],cur=-1,curTrack=null,url=null,dragging=false,la
 let pos=LS.get('pos',{}),marks=LS.get('marks',[]),speed=+LS.get('speed',1),meta=LS.get('books',{});
 const bm=id=>meta[id]||(meta[id]={});
 const saveMeta=()=>{LS.set('books',meta);queueSync()};
-const titleOf=b=>fixTxt(bm(b.id).title||b.mt||b.auto||'Livre audio');
+const titleOf=b=>fixTxt(bm(b.id).title||b.mt||(isV(b)?b.auto:autoTitle(b))||'Livre audio');
 const keyOf=f=>f.name+'|'+f.size;
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const hrs=s=>{const m=Math.max(0,Math.round(s/60)),h=m/60|0;return h?h+' h '+String(m%60).padStart(2,'0'):(m%60)+' min'};
@@ -546,7 +549,7 @@ function guessTitle(files){
  pre=pre.replace(/[\s\-–—.,:#(]*(chapitre|chapter|partie|part|ch|cd|disc|piste|track)?[\s\-–—.,:#(]*\d*$/i,'').trim();
  return pre.length>2?pre:n[0];
 }
-function plan(audio,imgs,vidSet){
+function plan(audio,imgs,vidSet,albums){
  const groups=new Map(),loose=[],vloose=[];
  const dir=f=>dirOf.get(f)||(f.webkitRelativePath&&f.webkitRelativePath.includes('/')?f.webkitRelativePath.split('/').slice(0,-1).join('/'):'');
  for(const f of audio){
@@ -554,6 +557,7 @@ function plan(audio,imgs,vidSet){
   if(/\.m4b$/i.test(f.name)){const id='m:'+keyOf(f);groups.set(id,{id,auto:clean(f.name),files:[f],dir:dir(f)});continue}
   const d=dir(f);
   if(d){const id='d:'+d;if(!groups.has(id))groups.set(id,{id,auto:d.split('/').pop(),files:[],dir:d});groups.get(id).files.push(f)}
+  else if(albums&&albums.get(f)){const al=albums.get(f),id='g:'+nrm(al);if(!groups.has(id))groups.set(id,{id,auto:al,files:[],dir:''});groups.get(id).files.push(f)}
   else loose.push(f);
  }
  if(loose.length){const t=guessTitle(loose),id='g:'+t.toLowerCase();groups.set(id,{id,auto:t,files:loose,dir:''})}
@@ -565,11 +569,12 @@ function plan(audio,imgs,vidSet){
 function ingest(gs){
  for(const g of gs){
   let b=books.find(x=>x.id===g.id);
-  if(!b){b={id:g.id,auto:g.auto,tracks:[],cover:null,coverUrl:null,mt:bm(g.id).mt||'',artist:bm(g.id).ar||''};books.push(b)}
+  if(!b){b={id:g.id,auto:g.auto,tracks:[],cover:null,coverUrl:bm(g.id).cu||null,mt:bm(g.id).mt||'',artist:bm(g.id).ar||''};books.push(b)}
   for(const f of g.files){const k=keyOf(f),ex=b.tracks.find(t=>t.key===k);if(ex){if(!ex.file){ex.file=f;b.metaDone=false}}else b.tracks.push({key:k,name:trackName(b.id,f.name),fname:f.name,file:f,dur:pos[k]?.d||0})}
   b.tracks.sort((x,y)=>cmp(x.fname,y.fname));
   if(g.img)setBookCover(b,g.img);
   if(!bm(b.id).added)bm(b.id).added=Date.now()+books.indexOf(b);
+  guessAuthorLocal(b);
  }
  saveMeta();persist();
 }
@@ -585,7 +590,10 @@ async function addFiles(list,save=true){
  if(!audio.length){if(book){setBookCover(book,imgs[0]);drawCover();render();if(save){try{await idb('readwrite',st=>st.put({id:'cover:'+book.id,file:imgs[0],book:book.id,auto:book.auto}))}catch{}}note('Pochette ajoutée à « '+titleOf(book)+' ».')}return}
  const rest=[],revived=[];
  for(const f of audio){const k=keyOf(f);let hit=false;for(const b of books){const t=b.tracks.find(t=>t.key===k);if(t){hit=true;if(!t.file){t.file=f;b.metaDone=false;revived.push({f,b})}break}}if(!hit)rest.push(f)}
- const gs=rest.length?plan(rest,imgs,vidSet):[],nb=books.length;
+ const albums=new Map();
+ for(const f of rest){if(vidSet.has(f)||dirOf.get(f)||(f.webkitRelativePath||'').includes('/')||!/\.(mp3|flac|m4a|aac)$/i.test(f.name))continue;
+  const m=/\.flac$/i.test(f.name)?await flacmeta(f):/\.(m4a|aac)$/i.test(f.name)?await mp4meta(f):await id3meta(f);if(m&&m.alb)albums.set(f,m.alb)}
+ const gs=rest.length?plan(rest,imgs,vidSet,albums):[],nb=books.length;
  ingest(gs);
  const added=books.length-nb;
  if(curTrack&&curTrack.file&&!url)load(cur,false);
@@ -627,7 +635,7 @@ async function readMeta(){
   if(m.cover&&!b.cover&&!b.coverBad)setBookCover(b,m.cover);
   saveMeta();if(b===book){drawCover();media()}render();
  }
- reading=false;
+ reading=false;lookAll();
 }
 
 /* Sauvegarde en ligne (dans le compte Claude) de la bibliothèque, des positions, signets et réglages — pas des fichiers audio */
@@ -646,7 +654,7 @@ function addGhosts(list){
  for(const g of list||[]){
   if(!g||!g.id||g.id==='demo'||!Array.isArray(g.t))continue;
   let b=books.find(x=>x.id===g.id);
-  if(!b){b={id:g.id,auto:g.auto||'',tracks:[],cover:null,coverUrl:null,mt:bm(g.id).mt||'',artist:bm(g.id).ar||''};books.push(b)}
+  if(!b){b={id:g.id,auto:g.auto||'',tracks:[],cover:null,coverUrl:bm(g.id).cu||null,mt:bm(g.id).mt||'',artist:bm(g.id).ar||''};books.push(b)}
   for(const [k,fn] of g.t){if(typeof k==='string'&&typeof fn==='string'&&!b.tracks.some(t=>t.key===k))b.tracks.push({key:k,name:trackName(b.id,fn),fname:fn,file:null,dur:pos[k]?.d||0})}
   b.tracks.sort((x,y)=>cmp(x.fname,y.fname));
  }
@@ -711,12 +719,12 @@ const stage=b=>{const p=stats(b).pc;return p>=99?2:p>0?0:1};
 const sorters={
  tome:(x,y)=>(num(x)-num(y))||byName(x,y),
  titre:(x,y)=>cmp(titleOf(x),titleOf(y)),
- auteur:(x,y)=>cmp(x.artist||'~',y.artist||'~')||(num(x)-num(y))||byName(x,y),
+ auteur:(x,y)=>(!auth(x)-!auth(y))||cmp(auth(x),auth(y))||(num(x)-num(y))||byName(x,y),
  recent:(x,y)=>(bm(y.id).played||0)-(bm(x.id).played||0)||sorters.tome(x,y),
  prog:(x,y)=>stage(x)-stage(y)||(bm(y.id).played||0)-(bm(x.id).played||0)||sorters.tome(x,y),
  ajout:(x,y)=>(bm(x.id).added||0)-(bm(y.id).added||0)
 };
-let sortBy=LS.get('sort','tome');if(!sorters[sortBy])sortBy='tome';
+let sortBy=LS.get('sort','auteur');if(!LS.get('sortAuto',0)){sortBy='auteur';LS.set('sort',sortBy);LS.set('sortAuto',1)}if(!sorters[sortBy])sortBy='auteur';
 const sorted=()=>[...books].sort((x,y)=>{const r=sorters[sortBy](x,y);return isNaN(r)?byName(x,y):r});
 
 /* Lecture */
@@ -814,7 +822,9 @@ function render(){
  $('libHead').hidden=!lb.length;
  $('libCount').textContent=lb.length+' livre'+(lb.length>1?'s':'');
  $('sortLbl').textContent=SORTS[sortBy];
- $('lib').innerHTML=sorted().filter(b=>!isV(b)).map(card).join('');
+ {const list=sorted().filter(b=>!isV(b));let h='',last=null;
+  for(const b of list){if(sortBy==='auteur'){const k=auth(b)||'Auteur inconnu';if(k!==last){h+=`<li class="ah"><h3>${esc(k)}</h3></li>`;last=k}}h+=card(b)}
+  $('lib').innerHTML=h}
  $('libNone').hidden=lb.length>0;
  renderHome();renderSearch();renderTV();
  $('tracks').innerHTML=tracks.map((t,i)=>{
@@ -854,6 +864,61 @@ function renderSearch(){
  $('resNone').textContent=!books.length?'Votre bibliothèque est vide.':raw?'Aucun livre ne correspond à « '+raw+' ».':'Tapez un titre, un auteur ou un numéro de tome.';
 }
 $('q').addEventListener('input',renderSearch);
+/* Auteur et titre propres, même sans étiquettes dans les fichiers */
+const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const JUNKB=/^(fr|fra|french|vf|vff|en|eng|mp3|m4b|m4a|aac|flac|ogg|opus|wav|\d*\s*k[bp]{0,2}s?|\d+kbits?|notag|tag|tags|audiobooks?|audiolivres?|vbr|cbr|mono|stereo|unabridged|abridged|integrale|intégrale|complet|web|rip|webrip|retail|\d{3,4}p|v\d)$/i;
+function niceTitle(raw){
+ let s=fixTxt(String(raw||'')).trim();if(!s)return s;
+ if(!/\s/.test(s)&&/[._]/.test(s))s=s.replace(/[._]+/g,' ');else s=s.replace(/_+/g,' ');
+ let w=s.split(/\s+/);
+ const junk=t=>t.split(/[-+]/).filter(Boolean).every(p=>JUNKB.test(p.replace(/[()\[\]]/g,'')));
+ while(w.length>1&&junk(w[w.length-1]))w.pop();
+ return w.join(' ').replace(/[\s\-–—:,.]+$/,'').trim()||s;
+}
+const auth=b=>String(b&&b.artist||'').split(/\s*[,;&\/]\s*|\s+(?:et|and)\s+/)[0].trim();
+function stripAuthor(t,a){
+ if(!a)return t;const na=nrm(a),words=t.split(/\s+/);
+ for(let k=words.length-1;k>0;k--){if(nrm(words.slice(0,k).join(' '))===na)return words.slice(k).join(' ').replace(/^[\s\-–—:,.]+/,'')||t;if(nrm(words.slice(-k).join(' '))===na)return words.slice(0,-k).join(' ').replace(/[\s\-–—:,(]+$/,'')||t}
+ return t;
+}
+const autoTitle=b=>{const t=niceTitle(b.auto||'');return b.artist?stripAuthor(t,b.artist):t};
+/* « Auteur - Titre » dans le nom du dossier ou du fichier */
+function guessAuthorLocal(b){
+ if(b.artist||isV(b)||b.id==='demo')return;
+ const t=niceTitle(b.auto||''),m=t.match(/^([^-–—]+?)\s+[-–—]\s+(.+)$/);
+ if(!m)return;
+ const L=m[1].trim(),isName=x=>/^(\p{Lu}[\p{L}'’.]*\s+){1,3}\p{Lu}[\p{L}'’.-]*$/u.test(x)&&!/\d/.test(x);
+ if(isName(L)){b.artist=L;bm(b.id).ar=L;bm(b.id).arg=1}
+}
+/* Recherche en ligne de l'auteur (et d'une pochette s'il en manque une) à partir du titre */
+const STOP=new Set('le la les de des du un une et a l d en au aux the of and to in on for tome livre book volume vol partie part chapitre chapter piste track disc disque cd intro prologue epilogue audio mp3 fichier file'.split(' '));
+const keyWords=x=>nrm(x).split(' ').filter(w=>w.length>1&&!STOP.has(w)&&!/^\d+$/.test(w));
+async function getJSON(u){const c=new AbortController(),to=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(to)}}
+async function lookup(b){
+ const m=bm(b.id);
+ if(m.lk||isV(b)||b.id==='demo'||(b.artist&&!m.arg&&b.cover))return;
+ const title=stripAuthor(titleOf(b),b.artist),q=((b.artist||'')+' '+title).trim(),qw=new Set(keyWords(q)),tw=keyWords(title);
+ if(!tw.length)return;
+ const ok=(rt,ra)=>{const w=keyWords(rt);return w.length>0&&w.every(x=>qw.has(x))&&tw.filter(x=>new Set(w).has(x)).length>=Math.min(2,tw.length)&&!!ra};
+ let hit=null,answered=false;
+ try{const d=await getJSON('https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(q)+'&maxResults=10&printType=books');answered=true;
+  for(const it of d.items||[]){const v=it.volumeInfo||{};if(ok(v.title,v.authors&&v.authors[0])){hit={t:v.title,a:v.authors[0],c:v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail)};if(hit.c)hit.c=hit.c.replace(/^http:/,'https:').replace('&edge=curl','');break}}}catch{}
+ if(!hit)try{const d=await getJSON('https://openlibrary.org/search.json?limit=10&fields=title,author_name,cover_i&q='+encodeURIComponent(q));answered=true;
+  for(const v of d.docs||[]){if(ok(v.title,v.author_name&&v.author_name[0])){hit={t:v.title,a:v.author_name[0],c:v.cover_i?'https://covers.openlibrary.org/b/id/'+v.cover_i+'-L.jpg':''};break}}}catch{}
+ if(!answered)return;
+ m.lk=1;
+ if(hit){
+  if(!b.artist||m.arg){b.artist=hit.a;m.ar=hit.a;m.arg=0}
+  if(!m.title&&!b.mt&&nrm(hit.t)===nrm(stripAuthor(title,hit.a))){b.mt=hit.t;m.mt=hit.t}
+  if(!b.cover&&hit.c){
+   try{const r=await fetch(hit.c);const bl=r.ok&&await r.blob();if(bl&&bl.size>1500&&/^image\//.test(bl.type)){setBookCover(b,bl);idb('readwrite',st=>st.put({id:'cover:'+b.id,file:bl,book:b.id,auto:b.auto})).catch(()=>{})}else throw 0}
+   catch{if(!b.coverUrl){m.cu=hit.c;b.coverUrl=hit.c}}
+  }
+ }
+ saveMeta();if(b===book){drawCover();media()}render();
+}
+let looking=false;
+async function lookAll(){if(looking||!navigator.onLine)return;looking=true;try{for(const b of[...books])await lookup(b)}finally{looking=false}}
 /* Séries vidéo */
 const isV=b=>!!b&&String(b.id).startsWith('v:');
 const vmime={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',avi:'video/x-msvideo',webm:'video/webm',wmv:'video/x-ms-wmv',ts:'video/mp2t',m2ts:'video/mp2t',mpg:'video/mpeg',mpeg:'video/mpeg',flv:'video/x-flv','3gp':'video/3gpp'};
