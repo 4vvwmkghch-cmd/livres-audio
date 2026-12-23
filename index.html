@@ -306,7 +306,7 @@ body.vid #cover{display:none}
    </div>
   </div>
   <div id="shelves"></div>
-  <p class="ver">Version 14</p>
+  <p class="ver">Version 15</p>
  </section>
  <section id="vLib" hidden>
   <div class="pad">
@@ -1249,14 +1249,23 @@ function applyKind(){
 const vEl=$('v');try{vEl.autoPictureInPicture=true}catch{}
 const pipOK=()=>!!(document.pictureInPictureEnabled&&vEl.requestPictureInPicture)||!!(vEl.webkitSupportsPresentationMode&&vEl.webkitSupportsPresentationMode('picture-in-picture'));
 const inPip=()=>document.pictureInPictureElement===vEl||vEl.webkitPresentationMode==='picture-in-picture';
+let pipErr='';
 async function pip(on){
  try{
   if(!on){if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(vEl.webkitSetPresentationMode)vEl.webkitSetPresentationMode('inline');return true}
-  if(vEl.webkitSupportsPresentationMode&&vEl.webkitSupportsPresentationMode('picture-in-picture')){vEl.webkitSetPresentationMode('picture-in-picture');return true}
-  if(vEl.requestPictureInPicture){await vEl.requestPictureInPicture();return true}
- }catch{}return false}
-$('pip').hidden=!pipOK();
-$('pip').onclick=async()=>{if(a!==vEl||!url)return;if(inPip()){pip(false);return}if(!await pip(true))note('L\'image dans l\'image n\'est pas disponible ici. Passez la vidéo en plein écran, puis revenez à l\'écran d\'accueil.')};
+  pipErr='';
+  /* les deux façons sont lancées pendant l'appui : l'iPhone n'accepte qu'à ce moment-là */
+  let std=null;
+  if(vEl.webkitSetPresentationMode){try{vEl.webkitSetPresentationMode('picture-in-picture')}catch(e){pipErr+='w:'+(e.name||e)+' '}}
+  if(vEl.requestPictureInPicture&&!inPip()){std=vEl.requestPictureInPicture().then(()=>true,e=>{pipErr+='s:'+(e.name||e)+' ';return false})}
+  if(std&&await std)return true;
+  for(let k=0;k<10&&!inPip();k++)await new Promise(r=>setTimeout(r,100));
+  return inPip();
+ }catch(e){pipErr+='x:'+(e.name||e)}return false}
+$('pip').hidden=false;
+$('pip').onclick=async()=>{if(a!==vEl||!url)return;if(inPip()){pip(false);return}
+ if(vEl.paused)vEl.play().catch(()=>{});
+ if(!await pip(true))note('L\'iPhone refuse l\'image dans l\'image ici (code '+[document.pictureInPictureEnabled?'s1':'s0',vEl.webkitSupportsPresentationMode?(vEl.webkitSupportsPresentationMode('picture-in-picture')?'w1':'w0'):'w-',matchMedia('(display-mode: standalone)').matches||navigator.standalone?'app':'web',pipErr.trim()].join(' ')+'). Fais une capture de ce message.')};
 /* En quittant l'appli, l'iPhone met les vidéos en pause : le son de l'épisode continue alors par le lecteur audio, puis la vidéo reprend au retour */
 const aEl=$('a');let handoff=false,primed=false,silentUrl=null,vPausedAt=0;
 vEl.addEventListener('pause',()=>{vPausedAt=Date.now()});
