@@ -306,7 +306,7 @@ body.vid #cover{display:none}
    </div>
   </div>
   <div id="shelves"></div>
-  <p class="ver">Version 17</p>
+  <p class="ver">Version 18</p>
  </section>
  <section id="vLib" hidden>
   <div class="pad">
@@ -376,7 +376,7 @@ body.vid #cover{display:none}
    <button class="ib" id="chapBtn" type="button" aria-label="Chapitres"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
   </div>
   <div class="cover" id="cover"></div>
-  <div class="vbox" id="vbox"><video id="v" playsinline webkit-playsinline autopictureinpicture x-webkit-airplay="allow" preload="metadata"></video><button class="fsb pipb" id="pip" type="button" aria-label="Image dans l’image : continuer la vidéo en petit" hidden><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><rect x="12" y="11.5" width="7" height="5.5" rx="1" fill="currentColor" stroke="none"/></svg></button><button class="fsb" id="fs" type="button" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <div class="vbox" id="vbox"><video id="v" playsinline webkit-playsinline preload="metadata"></video><button class="fsb pipb" id="pip" type="button" aria-label="Image dans l’image : continuer la vidéo en petit" hidden><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><rect x="12" y="11.5" width="7" height="5.5" rx="1" fill="currentColor" stroke="none"/></svg></button><button class="fsb" id="fs" type="button" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div class="pt"><h2 id="pTitle"></h2><p id="chap"></p></div>
   <input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="Position">
   <div class="times"><span id="cur">0:00</span><span id="left">-0:00</span></div>
@@ -1246,7 +1246,7 @@ function applyKind(){
  const o=$('sleep').querySelector('option[value=ch]');if(o)o.textContent=v?'Fin épisode':'Fin chapitre';
 }
 /* Image dans l'image : la vidéo continue en petit quand on quitte l'application */
-const vEl=$('v');try{vEl.autoPictureInPicture=true}catch{}
+const vEl=$('v');
 const pipOK=()=>!!(document.pictureInPictureEnabled&&vEl.requestPictureInPicture)||!!(vEl.webkitSupportsPresentationMode&&vEl.webkitSupportsPresentationMode('picture-in-picture'));
 const inPip=()=>document.pictureInPictureElement===vEl||vEl.webkitPresentationMode==='picture-in-picture';
 let pipErr='';
@@ -1373,7 +1373,7 @@ function setPlayIcon(){
  const p=!a.paused,d=p?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z',l=p?'Pause':'Lecture';
  for(const [ic,bt] of[['playIc','play'],['miniIc','miniPlay'],['nowIc','nowPlay']]){$(ic).setAttribute('d',d);$(bt).setAttribute('aria-label',l)}
  $('sheet').classList.toggle('paused',!p);
- if('mediaSession' in navigator)navigator.mediaSession.playbackState=p?'playing':'paused';
+ if('mediaSession' in navigator)navigator.mediaSession.playbackState=book&&isV(book)?'none':p?'playing':'paused';
 }
 
 /* Lecteur plein écran */
@@ -1497,7 +1497,7 @@ addEventListener('keydown',e=>{
 });
 
 /* Écran verrouillé / casque */
-function media(){if(!('mediaSession' in navigator)||cur<0||!book)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:tracks.length>1?curTrack.name:titleOf(book),album:titleOf(book),artist:book.artist||(tracks.length>1?'Chapitre '+(cur+1)+' / '+tracks.length:''),artwork:book.coverUrl?[{src:book.coverUrl,sizes:'512x512'}]:[]})}catch{}}
+function media(){if(!('mediaSession' in navigator)||cur<0||!book)return;if(isV(book)){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch{}return}try{navigator.mediaSession.metadata=new MediaMetadata({title:tracks.length>1?curTrack.name:titleOf(book),album:titleOf(book),artist:book.artist||(tracks.length>1?'Chapitre '+(cur+1)+' / '+tracks.length:''),artwork:book.coverUrl?[{src:book.coverUrl,sizes:'512x512'}]:[]})}catch{}}
 if('mediaSession' in navigator){const ms=navigator.mediaSession,h={play:()=>a.play(),pause:()=>a.pause(),seekbackward:()=>skip(-15),seekforward:()=>skip(30),previoustrack:prev,nexttrack:next,seekto:d=>{a.currentTime=d.seekTime;tick()}};for(const k in h){try{ms.setActionHandler(k,h[k])}catch{}}}
 addEventListener('pagehide',()=>{savePos(true);syncNow()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){savePos(true);syncNow()}});
