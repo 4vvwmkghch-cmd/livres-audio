@@ -251,6 +251,7 @@ body.vid #cover{display:none}
 .ah{grid-column:1/-1;list-style:none;margin:10px 0 -10px}
 .ah:first-child{margin-top:0}
 .ah h3{margin:0;font-family:var(--serif);font-size:24px;line-height:1.15}
+.ver{text-align:center;color:var(--mut);font-size:13px;margin:28px 0 0}
 </style>
 </head>
 <body>
@@ -272,6 +273,7 @@ body.vid #cover{display:none}
    </div>
   </div>
   <div id="shelves"></div>
+  <p class="ver">Version 10</p>
  </section>
  <section id="vLib" hidden>
   <div class="pad">
@@ -1406,6 +1408,6 @@ drawCover();render();setPlayIcon();showTab(LS.get('tab','H'));
 })();
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;const m=document.querySelectorAll('audio,video');if([...m].every(x=>x.paused))location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')g.update().catch(()=>{})})}).catch(()=>{})}</script>
 </body>
 </html>
