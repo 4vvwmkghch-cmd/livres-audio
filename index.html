@@ -306,7 +306,7 @@ body.vid #cover{display:none}
    </div>
   </div>
   <div id="shelves"></div>
-  <p class="ver">Version 13</p>
+  <p class="ver">Version 14</p>
  </section>
  <section id="vLib" hidden>
   <div class="pad">
@@ -748,7 +748,7 @@ function openBook(b,play){
  if(!b)return;
  if(book===b){if(play&&a.paused)toggle();return}
  if(curTrack)savePos(true);
- a.pause();{const w=isV(b)?$('v'):$('a');if(w!==a){a.removeAttribute('src');a.load();a=w;a.volume=+$('vol').value}}
+ a.pause();handoff=false;{const w=isV(b)?$('v'):$('a');if(w!==a){a.removeAttribute('src');a.load();a=w;a.volume=+$('vol').value}}
  book=b;tracks=b.tracks;cur=-1;curTrack=null;applyKind();if(b.id!=='demo')LS.set('book',b.id);
  const last=bm(b.id).last||LS.get('last',''),i=tracks.findIndex(t=>t.key===last);
  drawCover();load(i>=0?i:0,play);media();
@@ -805,7 +805,7 @@ function load(i,play,at){
 }
 function askFile(){if(!curTrack)return;note('Pour reprendre « '+titleOf(book)+' » à '+fmt(pos[curTrack.key]?.t||0)+', choisissez le fichier « '+curTrack.fname+' » (Fichiers › Sur mon iPhone). Vous pouvez sélectionner tous vos livres d\'un coup.');try{$('pick').click()}catch{}}
 let prepping=null;
-function toggle(){if(!book)return;if(prepping&&prepping===curTrack){note('Préparation de l\'épisode en cours, encore un instant…');return}if(cur<0){load(0,true);return}if(!curTrack.file){askFile();return}a.paused?a.play().catch(()=>note('Lecture impossible : format non pris en charge par ce navigateur ?')):a.pause()}
+function toggle(){if(!book)return;if(isV(book))primeAudio();if(prepping&&prepping===curTrack){note('Préparation de l\'épisode en cours, encore un instant…');return}if(cur<0){load(0,true);return}if(!curTrack.file){askFile();return}a.paused?a.play().catch(()=>note('Lecture impossible : format non pris en charge par ce navigateur ?')):a.pause()}
 function skip(s){if(cur<0||!url)return;a.currentTime=Math.max(0,Math.min((a.duration||0)-0.5,a.currentTime+s));tick()}
 function prev(){if(cur<0)return;if(a.currentTime>5||cur===0){a.currentTime=0;tick()}else load(cur-1,!a.paused,0)}
 function next(){if(cur<tracks.length-1)load(cur+1,!a.paused,0)}
@@ -1257,7 +1257,26 @@ async function pip(on){
  }catch{}return false}
 $('pip').hidden=!pipOK();
 $('pip').onclick=async()=>{if(a!==vEl||!url)return;if(inPip()){pip(false);return}if(!await pip(true))note('L\'image dans l\'image n\'est pas disponible ici. Passez la vidéo en plein écran, puis revenez à l\'écran d\'accueil.')};
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&a===vEl&&url&&!vEl.paused&&!inPip())pip(true)});
+/* En quittant l'appli, l'iPhone met les vidéos en pause : le son de l'épisode continue alors par le lecteur audio, puis la vidéo reprend au retour */
+const aEl=$('a');let handoff=false,primed=false,silentUrl=null,vPausedAt=0;
+vEl.addEventListener('pause',()=>{vPausedAt=Date.now()});
+function primeAudio(){if(primed)return;primed=true;try{
+ if(!silentUrl){const n=800,b=new ArrayBuffer(44+n),d=new DataView(b),w=(o,x)=>{for(let i=0;i<4;i++)d.setUint8(o+i,x.charCodeAt(i))};w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);new Uint8Array(b,44).fill(128);silentUrl=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+ if(aEl.getAttribute('src'))return;aEl.muted=true;aEl.src=silentUrl;const p=aEl.play();
+ const done=()=>{aEl.muted=false;if(a!==aEl&&aEl.src===silentUrl){aEl.pause();aEl.removeAttribute('src');aEl.load()}};if(p&&p.then)p.then(done,done);else done()}catch{}}
+addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){
+  if(a!==vEl||!url||inPip()||vEl.webkitDisplayingFullscreen||!(!vEl.paused||Date.now()-vPausedAt<1500))return;
+  const t=vEl.currentTime,u=url;handoff=true;a=aEl;aEl.muted=false;aEl.playbackRate=speed;aEl.volume=vEl.volume;
+  aEl.src=u+'#t='+t.toFixed(2);aEl.addEventListener('loadedmetadata',()=>{if(Math.abs(aEl.currentTime-t)>1)aEl.currentTime=t;aEl.playbackRate=speed},{once:true});
+  const p=aEl.play();if(p&&p.catch)p.catch(()=>{});vEl.pause();
+ }else if(handoff){
+  handoff=false;const t=aEl.currentTime,go=!aEl.paused,u=url;aEl.pause();a=vEl;
+  const start=()=>{try{vEl.currentTime=t}catch{}vEl.playbackRate=speed;if(go)vEl.play().catch(()=>{});setPlayIcon();render()};
+  if(vEl.src===u&&vEl.readyState>0)start();else{vEl.src=u;vEl.addEventListener('loadedmetadata',start,{once:true})}
+  aEl.removeAttribute('src');aEl.load();
+ }
+});
 $('fs').onclick=()=>{try{if(a.webkitEnterFullscreen)a.webkitEnterFullscreen();else if(a.requestFullscreen)a.requestFullscreen()}catch{}};
 $('v').addEventListener('click',()=>{if(a===$('v'))toggle()});
 $('tvl').addEventListener('click',onCards);
@@ -1307,7 +1326,7 @@ function renderTV(){
 }
 function openShow(k,seasonId){tvSel=k;tvSea=seasonId||null;showTab('T');renderTV();scrollTo(0,0)}
 function playEp(se,i){
- const t=se.tracks[i];if(!t)return;
+ const t=se.tracks[i];if(!t)return;primeAudio();
  if(!t.file){if(book!==se){bm(se.id).last=t.key;openBook(se,false)}else load(i,false);askFile();return}
  if(book!==se){bm(se.id).last=t.key;openBook(se,true)}
  else if(i!==cur||!url)load(i,true,i!==cur?undefined:null);
