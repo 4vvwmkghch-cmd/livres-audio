@@ -306,7 +306,7 @@ body.vid #cover{display:none}
    </div>
   </div>
   <div id="shelves"></div>
-  <p class="ver">Version 15</p>
+  <p class="ver">Version 16</p>
  </section>
  <section id="vLib" hidden>
   <div class="pad">
@@ -1262,7 +1262,8 @@ async function pip(on){
   for(let k=0;k<10&&!inPip();k++)await new Promise(r=>setTimeout(r,100));
   return inPip();
  }catch(e){pipErr+='x:'+(e.name||e)}return false}
-$('pip').hidden=false;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+$('pip').hidden=standalone&&!!vEl.webkitSupportsPresentationMode&&!vEl.webkitSupportsPresentationMode('picture-in-picture');
 $('pip').onclick=async()=>{if(a!==vEl||!url)return;if(inPip()){pip(false);return}
  if(vEl.paused)vEl.play().catch(()=>{});
  if(!await pip(true))note('L\'iPhone refuse l\'image dans l\'image ici (code '+[document.pictureInPictureEnabled?'s1':'s0',vEl.webkitSupportsPresentationMode?(vEl.webkitSupportsPresentationMode('picture-in-picture')?'w1':'w0'):'w-',matchMedia('(display-mode: standalone)').matches||navigator.standalone?'app':'web',pipErr.trim()].join(' ')+'). Fais une capture de ce message.')};
@@ -1381,7 +1382,7 @@ function tick(){
  const done=tracks.slice(0,cur).reduce((s,x)=>s+(x.dur||pos[x.key]?.d||0),0)+t;
  const pc=total?Math.min(100,done/total*100):0,rest=total?hrs((total-done)/speed)+' restantes':'';
  $('bookbar').style.width=pc+'%';
- $('meta').textContent=(tracks.length>1?(isV(book)?'Épisode ':'Chapitre ')+(cur+1)+' sur '+tracks.length+' · ':'')+Math.round(pc)+' %'+(rest?' · '+rest:'')+(speed!==1?' à '+String(speed).replace('.',',')+'×':'')+(curTrack.file?'':' · fichier à rajouter');
+ $('meta').textContent=(tracks.length>1?(isV(book)?'Épisode '+epNum(curTrack,cur)+' · ':'Chapitre '+(cur+1)+' sur '+tracks.length+' · '):'')+Math.round(pc)+' %'+(rest?' · '+rest:'')+(speed!==1?' à '+String(speed).replace('.',',')+'×':'')+(curTrack.file?'':' · fichier à rajouter');
  $('miniBar').style.width=(d?t/d*100:0)+'%';
  $('nowBar').style.width=pc+'%';
  $('nowSub').textContent=(curTrack.file?'':'À rajouter · ')+Math.round(pc)+' %'+(rest?' · '+rest:'');
