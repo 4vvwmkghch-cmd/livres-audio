@@ -306,7 +306,7 @@ body.vid #cover{display:none}
    </div>
   </div>
   <div id="shelves"></div>
-  <p class="ver">Version 18</p>
+  <p class="ver">Version 19</p><p class="ver" id="verMode"></p>
  </section>
  <section id="vLib" hidden>
   <div class="pad">
@@ -1263,6 +1263,7 @@ async function pip(on){
   return inPip();
  }catch(e){pipErr+='x:'+(e.name||e)}return false}
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+$('verMode').textContent=standalone?'App de l’écran d’accueil':'Safari';
 $('pip').hidden=standalone&&!!vEl.webkitSupportsPresentationMode&&!vEl.webkitSupportsPresentationMode('picture-in-picture');
 $('pip').onclick=async()=>{if(a!==vEl||!url)return;if(inPip()){pip(false);return}
  if(vEl.paused)vEl.play().catch(()=>{});
@@ -1497,8 +1498,10 @@ addEventListener('keydown',e=>{
 });
 
 /* Écran verrouillé / casque */
-function media(){if(!('mediaSession' in navigator)||cur<0||!book)return;if(isV(book)){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch{}return}try{navigator.mediaSession.metadata=new MediaMetadata({title:tracks.length>1?curTrack.name:titleOf(book),album:titleOf(book),artist:book.artist||(tracks.length>1?'Chapitre '+(cur+1)+' / '+tracks.length:''),artwork:book.coverUrl?[{src:book.coverUrl,sizes:'512x512'}]:[]})}catch{}}
-if('mediaSession' in navigator){const ms=navigator.mediaSession,h={play:()=>a.play(),pause:()=>a.pause(),seekbackward:()=>skip(-15),seekforward:()=>skip(30),previoustrack:prev,nexttrack:next,seekto:d=>{a.currentTime=d.seekTime;tick()}};for(const k in h){try{ms.setActionHandler(k,h[k])}catch{}}}
+function media(){if(!('mediaSession' in navigator)||cur<0||!book)return;if(isV(book)){msHandlers(false);try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch{}return}msHandlers(true);try{navigator.mediaSession.metadata=new MediaMetadata({title:tracks.length>1?curTrack.name:titleOf(book),album:titleOf(book),artist:book.artist||(tracks.length>1?'Chapitre '+(cur+1)+' / '+tracks.length:''),artwork:book.coverUrl?[{src:book.coverUrl,sizes:'512x512'}]:[]})}catch{}}
+const MS_ACTS=['play','pause','seekbackward','seekforward','previoustrack','nexttrack','seekto'];let msOn=null;
+function msHandlers(on){if(!('mediaSession' in navigator)||msOn===on)return;msOn=on;const ms=navigator.mediaSession,h={play:()=>a.play(),pause:()=>a.pause(),seekbackward:()=>skip(-15),seekforward:()=>skip(30),previoustrack:prev,nexttrack:next,seekto:d=>{a.currentTime=d.seekTime;tick()}};for(const k of MS_ACTS){try{ms.setActionHandler(k,on?h[k]:null)}catch{}}}
+msHandlers(true);
 addEventListener('pagehide',()=>{savePos(true);syncNow()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){savePos(true);syncNow()}});
 
