@@ -838,7 +838,11 @@ function setTint(){
  const sh=$('sheet');sh.style.setProperty('--tint',`hsl(${hue(book?titleOf(book):'x')} 38% 26%)`);
  if(!book||!book.coverUrl)return;
  const src=book.coverUrl,im=new Image();
- im.onload=()=>{try{if(!book||book.coverUrl!==src)return;const cv=document.createElement('canvas');cv.width=cv.height=12;const x=cv.getContext('2d');x.drawImage(im,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,bl=0;const n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bl+=d[i+2]}r/=n;g/=n;bl/=n;const L=.299*r+.587*g+.114*bl,k=Math.min(.62,62/Math.max(L,1));sh.style.setProperty('--tint',`rgb(${r*k|0},${g*k|0},${bl*k|0})`)}catch{}};
+ im.onload=()=>{try{if(!book||book.coverUrl!==src)return;const cv=document.createElement('canvas');cv.width=cv.height=12;const x=cv.getContext('2d');x.drawImage(im,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,bl=0;const n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bl+=d[i+2]}r/=n;g/=n;bl/=n;let mx=0,best=[r,g,bl];for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],M=Math.max(R,G,B),m=Math.min(R,G,B),sat=M?(M-m)/M:0,w=sat*(M/255)*(1-Math.abs(M/255-.6));if(w>mx){mx=w;best=[R,G,B]}}
+  const mix=mx>.12?.55:0,[R,G,B]=[r*(1-mix)+best[0]*mix,g*(1-mix)+best[1]*mix,bl*(1-mix)+best[2]*mix];
+  const M=Math.max(R,G,B)/255,m=Math.min(R,G,B)/255,l=(M+m)/2,dl=M-m;let h=0,sa=dl?dl/(1-Math.abs(2*l-1)):0;
+  if(dl){const rr=R/255,gg=G/255,bb=B/255;h=M===rr?((gg-bb)/dl)%6:M===gg?(bb-rr)/dl+2:(rr-gg)/dl+4;h=(h*60+360)%360}
+  sa=dl?Math.min(.62,Math.max(sa*1.35,.3)):0;sh.style.setProperty('--tint',`hsl(${h|0} ${(sa*100)|0}% ${Math.round(Math.min(40,Math.max(24,l*100*.8)))}%)`)}catch{}};
  im.src=src;
 }
 function tick(){

@@ -228,7 +228,7 @@ function renderProfile(){
  <p class="sp" style="text-align:center;margin:10px 0 0">${plural(n.eps,'épisode vu','épisodes vus')} · ${fmtH(n.hv)} de vidéo</p>
  <div class="grp">${li('heart','Mes favoris','data-pv="favs"',favs.size?String([...favs].filter(byK).length):'')}${li('list-video','Ma watchlist','data-pv="watch"',watch.size?String([...watch].filter(byK).length):'')}${li('layers','Mes collections','data-pv="cols"',cols.length?String(cols.length):'')}${li('history','Historique','data-pv="hist"')}${li('bookmark','Signets','data-pv="marks"',marks.length?String(marks.length):'')}</div>
  <div class="grp"><label class="li" for="pick">${ic('upload')}<span>Ajouter des fichiers</span>${ic('chevron-right','chev')}</label>${li('settings','Paramètres','data-pv="set"')}${li('circle-help','Aide et installation','data-pv="help"')}${li('info','À propos de NORiA','data-pv="about"')}</div>
- <p class="ver">NORiA · version 21 · ${standalone?'app de l’écran d’accueil':'Safari'}</p>`;
+ <p class="ver">NORiA · version 22 · ${standalone?'app de l’écran d’accueil':'Safari'}</p>`;
 }
 const PV_T={favs:'Mes favoris',watch:'Ma watchlist',cols:'Mes collections',hist:'Historique',marks:'Signets',set:'Paramètres',help:'Aide',about:'À propos'};
 function renderPSub(){
@@ -243,7 +243,7 @@ function renderPSub(){
  else if(pView==='marks')body=marksHtml();
  else if(pView==='set')body=`<div class="grp" style="margin-inline:0">${li('book-open','Trier les livres par','data-act="sort"',SORTS[sortBy])}${li('image','Pochettes manquantes','data-act="covers"','Rechercher')}</div><div class="grp" style="margin-inline:0"><button class="li danger" type="button" data-act="clear">${ic('trash-2')}<span>Vider la bibliothèque…</span></button></div><p class="txt" style="margin-inline:0;font-size:14px;color:var(--mut)">Vos fichiers restent dans la mémoire de NORiA sur ce téléphone. Vos positions, signets, favoris et collections sont gardés même si vous retirez un titre puis le rajoutez.</p>`;
  else if(pView==='help')body=`<div class="txt" style="margin-inline:0"><h3>Ajouter des fichiers</h3><p>Touchez + (dans Bibliothèque ou Découvrir) et choisissez vos fichiers dans Fichiers ou iCloud Drive. Vous pouvez en sélectionner plusieurs, ou un ZIP.</p><h3>Livres audio</h3><p>M4B, MP3, M4A, AAC, OGG, OPUS, FLAC, WAV. L'auteur et la pochette sont trouvés automatiquement quand c'est possible.</p><h3>Films et séries</h3><p>MP4, M4V, MOV et MKV. Un fichier nommé comme « Série S07E01 » va dans Séries, rangé par saison ; les autres vont dans Films. Vous pouvez corriger avec ••• › « Ranger dans… ».</p><h3>Sous-titres</h3><p>Pendant une vidéo, touchez l'icône des sous-titres puis « Ajouter un fichier .srt ».</p><h3>Installer sur l'iPhone</h3><p>Dans Safari, touchez Partager puis « Sur l'écran d'accueil ». Attention : l'app de l'écran d'accueil et Safari ont chacun leur propre mémoire.</p><h3>Image dans l'image</h3><p>L'iPhone ne l'autorise que dans Safari, pas dans les apps de l'écran d'accueil.</p></div>`;
- else if(pView==='about')body=`<div class="txt" style="margin-inline:0;text-align:center"><p style="margin-top:20px"><span class="logo" style="font-size:40px">NOR<i>i</i>A</span></p><p style="color:var(--mut)">Lire. Regarder. Écouter.</p><p>Votre bibliothèque personnelle de livres audio, de films et de séries. Tout reste sur votre appareil : NORiA n'envoie jamais vos fichiers en ligne. Seuls les titres des livres sont cherchés dans des catalogues publics pour trouver l'auteur et la pochette.</p><p style="color:var(--mut);font-size:14px">Version 21 · Icônes Lucide (licence ISC)</p></div>`;
+ else if(pView==='about')body=`<div class="txt" style="margin-inline:0;text-align:center"><p style="margin-top:20px"><span class="logo" style="font-size:40px">NOR<i>i</i>A</span></p><p style="color:var(--mut)">Lire. Regarder. Écouter.</p><p>Votre bibliothèque personnelle de livres audio, de films et de séries. Tout reste sur votre appareil : NORiA n'envoie jamais vos fichiers en ligne. Seuls les titres des livres sont cherchés dans des catalogues publics pour trouver l'auteur et la pochette.</p><p style="color:var(--mut);font-size:14px">Version 22 · Icônes Lucide (licence ISC)</p></div>`;
  $('pSub').innerHTML=`<div class="subh"><button class="back" type="button" data-pv="${pView.startsWith('col:')?'cols':''}">${ic('chevron-left')}${pView.startsWith('col:')?'Collections':'Profil'}</button></div><h1 style="margin:6px 0 16px;font:700 28px/1.1 var(--font-d)">${esc(title)}</h1>${body}`;
  if(pView.startsWith('col:')){const c=cols.find(c=>c.id===pView.slice(4));
   $('colRen').onclick=()=>sheetMenu('Renommer la collection',[{input:true,value:c.name,label:'Enregistrer',fn:v=>{if((v||'').trim()){c.name=v.trim();saveSets();render()}}}]);
@@ -343,6 +343,11 @@ for(const k of Object.keys(TABS))$('tab'+k).onclick=()=>{const was=tabNow===k;if
 
 /* ---------- Lecteur ---------- */
 const castOK=!!$('a').webkitShowPlaybackTargetPicker;
+$('fwd').onclick=()=>skip(book&&isV(book)?30:15);$('miniFwd').onclick=()=>skip(book&&isV(book)?30:15);
+document.querySelector('.grab').onclick=closeSheet;$('pMore2').onclick=()=>$('pMore').click();
+/* Vidéo : un toucher = lecture/pause, deux touchers = plein écran */
+{let tapT=0;$('vbox').addEventListener('click',e=>{if(e.target.closest('.fsb'))return;e.stopPropagation();if(tapT){clearTimeout(tapT);tapT=0;goFull();return}tapT=setTimeout(()=>{tapT=0;toggle()},260)},true)}
+function goFull(){try{if(vEl.webkitEnterFullscreen)vEl.webkitEnterFullscreen();else if(vEl.requestFullscreen)vEl.requestFullscreen()}catch{}}
 $('cast').hidden=!castOK;$('cast').onclick=()=>{try{a.webkitShowPlaybackTargetPicker()}catch{}};
 if(IOS)document.querySelector('.volr').hidden=true;
 const fire=(id,v)=>{const s=$(id);s.value=v;s.dispatchEvent(new Event('change'))};
@@ -354,7 +359,7 @@ function langItem(){const R=curTrack&&isMkv(curTrack.fname)&&mkvMem.get(curTrack
  return{label:'Langue audio…',fn:()=>sheetMenu('Langue audio',R.aud.map(x=>({label:x.label,check:x.ix===now,fn:()=>{bm(b.id).alang=x.label;saveMeta();if(x.ix!==now)load(cur,!a.paused,a.currentTime)}})))}}
 $('pMore').onclick=()=>{if(!book)return;const k=isV(book)?(isFilm(book)?'b:'+book.id:showKey(book)):'b:'+book.id,it=byK(k);
  sheetMenu(it?iTitle(it):titleOf(book),[
-  ...(isV(book)?[]:[{label:'Ajouter un signet ici',bold:true,fn:addMark}]),
+  ...(isV(book)?[{label:'Plein écran',bold:true,fn:goFull},...($('pip').hidden?[]:[{label:'Image dans l\'image',fn:()=>$('pip').click()}]),{label:'Sous-titres…',fn:()=>$('subBtn').click()},...(castOK?[{label:'Lire sur un autre appareil',fn:()=>$('cast').click()}]:[])]:[{label:'Ajouter un signet ici',bold:true,fn:addMark}]),
   ...(it?[{label:favs.has(k)?'Retirer des favoris':'Ajouter aux favoris',fn:()=>toggleIn(favs,k,'Ajouté aux favoris.','Retiré des favoris.')},{label:'Ajouter à une collection…',fn:()=>colMenu(k)}]:[]),
   ...(isV(book)&&it?[{label:watch.has(k)?'Retirer de ma watchlist':'Ajouter à ma watchlist',fn:()=>toggleIn(watch,k,'Ajouté à votre watchlist.','Retiré de votre watchlist.')},{label:'Voir la fiche',fn:()=>{closeSheet();openDetail(k,book.id)}}]:[]),
   ...(langItem()?[langItem()]:[]),
@@ -401,9 +406,11 @@ function render(){
   else{const au=book.artist?book.artist.split(',')[0]:'';sub=tracks.length>1?curTrack.name+(au?' · '+au:''):(au||'Livre audio')}
  }
  const st=has&&isV(book)&&!isFilm(book)?showTitle(book):tt;
- $('pTitle').textContent=st;$('chap').textContent=sub;$('miniTitle').textContent=st;$('miniSub').textContent=sub;
+ $('pTitle').textContent=has&&isV(book)&&!isFilm(book)&&curTrack?epTitle(curTrack):st;
+ if(has&&isV(book)&&!isFilm(book)&&curTrack)sub=showTitle(book)+(seasonNo(book)?' · Saison '+seasonNo(book):'')+' · Épisode '+epNum(curTrack,cur);$('chap').textContent=sub;$('miniTitle').textContent=st;$('miniSub').textContent=sub;
  $('chapBtn').hidden=!(has&&tracks.length>1);$('subBtn').hidden=!(has&&isV(book));
- $('spBtn').textContent=spLbl(speed);$('slBtn').setAttribute('aria-pressed',$('sleep').value!=='0');
+ $('spBtn').textContent=has&&isV(book)?String(speed).replace('.',',')+'x':spLbl(speed);
+ {const v=has&&isV(book);$('fwd').querySelector('.n15').textContent=v?'30':'15';$('fwd').setAttribute('aria-label','Avancer de '+(v?30:15)+' secondes');$('miniFwd').setAttribute('aria-label','Avancer de '+(v?30:15)+' secondes');$('vbg').style.backgroundImage=v&&book.coverUrl?'url("'+book.coverUrl+'")':'none'}$('slBtn').setAttribute('aria-pressed',$('sleep').value!=='0');
  const nx=has&&cur>=0&&cur<tracks.length-1?tracks[cur+1]:null;$('nextCard').hidden=!nx;
  if(nx){$('nextLbl').textContent=isV(book)?'Épisode suivant':'Prochaine lecture';const d=nx.dur||pos[nx.key]?.d||0;$('nextSub').textContent=nx.name+(d?' · '+Math.max(1,Math.round(d/60))+' min':'');$('nextCover').innerHTML=imgOf(book);$('nextCover').style.background=coverBg(tt)}
  $('tracks').innerHTML=tracks.map((t,i)=>{
