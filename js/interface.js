@@ -228,7 +228,7 @@ function renderProfile(){
  <p class="sp" style="text-align:center;margin:10px 0 0">${plural(n.eps,'épisode vu','épisodes vus')} · ${fmtH(n.hv)} de vidéo</p>
  <div class="grp">${li('heart','Mes favoris','data-pv="favs"',favs.size?String([...favs].filter(byK).length):'')}${li('list-video','Ma watchlist','data-pv="watch"',watch.size?String([...watch].filter(byK).length):'')}${li('layers','Mes collections','data-pv="cols"',cols.length?String(cols.length):'')}${li('history','Historique','data-pv="hist"')}${li('bookmark','Signets','data-pv="marks"',marks.length?String(marks.length):'')}</div>
  <div class="grp"><label class="li" for="pick">${ic('upload')}<span>Ajouter des fichiers</span>${ic('chevron-right','chev')}</label>${li('settings','Paramètres','data-pv="set"')}${li('circle-help','Aide et installation','data-pv="help"')}${li('info','À propos de NORiA','data-pv="about"')}</div>
- <p class="ver">NORiA · version 23 · ${standalone?'app de l’écran d’accueil':'Safari'}</p>`;
+ <p class="ver">NORiA · version 24 · ${standalone?'app de l’écran d’accueil':'Safari'}</p>`;
 }
 const PV_T={favs:'Mes favoris',watch:'Ma watchlist',cols:'Mes collections',hist:'Historique',marks:'Signets',set:'Paramètres',help:'Aide',about:'À propos'};
 function renderPSub(){
@@ -348,11 +348,10 @@ document.querySelector('.grab').onclick=closeSheet;$('pMore2').onclick=()=>$('pM
 /* Vidéo : un toucher = lecture/pause, deux touchers = plein écran */
 {let tapT=0;$('vbox').addEventListener('click',e=>{if(e.target.closest('.fsb'))return;e.stopPropagation();if(tapT){clearTimeout(tapT);tapT=0;goFull();return}tapT=setTimeout(()=>{tapT=0;toggle()},260)},true)}
 function goFull(){try{if(vEl.webkitEnterFullscreen)vEl.webkitEnterFullscreen();else if(vEl.requestFullscreen)vEl.requestFullscreen()}catch{}}
-/* Les vidéos sont des fichiers gardés dans le téléphone : l'Apple TV ne peut pas les ouvrir elle-même
-   (l'envoi direct faisait planter Safari). On le bloque et on propose la recopie de l'écran. */
-try{vEl.disableRemotePlayback=true}catch{}
-$('cast').hidden=!castOK;$('cast').onclick=()=>{if(book&&isV(book))return tvHelp();try{$('a').webkitShowPlaybackTargetPicker()}catch{}};
-function tvHelp(){sheetMenu('Pour voir la vidéo sur l\'Apple TV : ouvrez le Centre de contrôle (glissez depuis le coin en haut à droite), touchez « Recopie de l\'écran », choisissez l\'Apple TV, puis mettez la vidéo en plein écran. L\'image et le son passent sur la TV.',[{label:'Mettre en plein écran',bold:true,fn:goFull}])}
+/* AirPlay autorisé pour les vidéos (bouton TV du lecteur plein écran) ; la recopie de l'écran reste expliquée dans l'aide. */
+try{vEl.disableRemotePlayback=false}catch{}
+$('cast').hidden=!castOK;$('cast').onclick=()=>{try{a.webkitShowPlaybackTargetPicker()}catch{}};
+function tvHelp(){sheetMenu('Mettez la vidéo en plein écran, puis touchez le bouton TV (un écran avec un triangle) et choisissez l\'Apple TV. Autre solution : la recopie de l\'écran, dans le Centre de contrôle (glissez depuis le coin en haut à droite ; si le bouton n\'y est pas, appuyez longuement sur un espace vide › Ajouter une commande › Recopie de l\'écran).',[{label:'Mettre en plein écran',bold:true,fn:goFull}])}
 if(IOS)document.querySelector('.volr').hidden=true;
 const fire=(id,v)=>{const s=$(id);s.value=v;s.dispatchEvent(new Event('change'))};
 const spLbl=v=>String((+v).toFixed(+v*100%10?2:1)).replace('.',',')+'×';
@@ -363,7 +362,7 @@ function langItem(){const R=curTrack&&isMkv(curTrack.fname)&&mkvMem.get(curTrack
  return{label:'Langue audio…',fn:()=>sheetMenu('Langue audio',R.aud.map(x=>({label:x.label,check:x.ix===now,fn:()=>{bm(b.id).alang=x.label;saveMeta();if(x.ix!==now)load(cur,!a.paused,a.currentTime)}})))}}
 $('pMore').onclick=()=>{if(!book)return;const k=isV(book)?(isFilm(book)?'b:'+book.id:showKey(book)):'b:'+book.id,it=byK(k);
  sheetMenu(it?iTitle(it):titleOf(book),[
-  ...(isV(book)?[{label:'Plein écran',bold:true,fn:goFull},...($('pip').hidden?[]:[{label:'Image dans l\'image',fn:()=>$('pip').click()}]),{label:'Sous-titres…',fn:()=>$('subBtn').click()},{label:'Regarder sur la TV…',fn:tvHelp}]:[{label:'Ajouter un signet ici',bold:true,fn:addMark}]),
+  ...(isV(book)?[{label:'Plein écran',bold:true,fn:goFull},...($('pip').hidden?[]:[{label:'Image dans l\'image',fn:()=>$('pip').click()}]),{label:'Sous-titres…',fn:()=>$('subBtn').click()},...(castOK?[{label:'Envoyer sur la TV (AirPlay)…',fn:()=>$('cast').click()}]:[]),{label:'Aide : regarder sur la TV',fn:tvHelp}]:[{label:'Ajouter un signet ici',bold:true,fn:addMark}]),
   ...(it?[{label:favs.has(k)?'Retirer des favoris':'Ajouter aux favoris',fn:()=>toggleIn(favs,k,'Ajouté aux favoris.','Retiré des favoris.')},{label:'Ajouter à une collection…',fn:()=>colMenu(k)}]:[]),
   ...(isV(book)&&it?[{label:watch.has(k)?'Retirer de ma watchlist':'Ajouter à ma watchlist',fn:()=>toggleIn(watch,k,'Ajouté à votre watchlist.','Retiré de votre watchlist.')},{label:'Voir la fiche',fn:()=>{closeSheet();openDetail(k,book.id)}}]:[]),
   ...(langItem()?[langItem()]:[]),
