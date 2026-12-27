@@ -1,15 +1,23 @@
-# Lecteur de livres audio
+# NORiA
 
-Application web pour écouter des livres audio (M4B, MP3, M4A, OGG, OPUS, FLAC, WAV, ZIP) sur iPhone, Android ou ordinateur.
+Bibliothèque personnelle de livres audio, de films et de séries, installable sur iPhone (web app).
+Tout reste sur l'appareil : les fichiers sont gardés dans la mémoire du navigateur (IndexedDB), rien n'est envoyé en ligne.
 
-- Bibliothèque de livres, triée par numéro de tome, titre, auteur, dernière écoute, avancement ou date d'ajout
-- Titre, auteur et pochette lus dans les fichiers M4B
-- Reprise automatique là où on s'était arrêté, pour chaque livre
-- Vitesse de 0,75× à 3×, sauts de 15 et 30 secondes, minuterie de sommeil, signets
-- Fonctionne sans internet une fois installée ; les fichiers restent sur l'appareil, rien n'est envoyé en ligne
+## Organisation
 
-## Installer sur iPhone
+| Fichier | Rôle |
+| --- | --- |
+| `index.html` | Structure des pages : Accueil, Bibliothèque, Découvrir, Profil, lecteur, dock |
+| `css/noria.css` | Design system : couleurs, espacements, rayons, dock flottant, tuiles, menus |
+| `css/livres.css` | Univers Bibliothèque (livres audio) : naturel et lumineux |
+| `css/decouvrir.css` | Univers Découvrir (films et séries) : sombre et cinématographique |
+| `css/profil.css` | Page Profil |
+| `css/lecteur.css` | Lecteurs plein écran (audio et vidéo) |
+| `js/icones.js` | Icônes Lucide (licence ISC) |
+| `js/moteur.js` | Moteur : import, mémoire, métadonnées, lecture, conversion MKV, séries et films |
+| `js/art.js` | Paysages et décors dessinés dans la page |
+| `js/interface.js` | Pages, tuiles, favoris, watchlist, collections, historique, statistiques, sous-titres |
+| `js/demarrage.js` | Écran de lancement et rechargement de la bibliothèque |
+| `sw.js` | Fonctionnement hors connexion |
 
-1. Ouvrir l'adresse du site dans **Safari**.
-2. Toucher le bouton **Partager**, puis **« Sur l'écran d'accueil »**.
-3. Ouvrir l'application depuis son icône et ajouter ses livres (Fichiers › Sur mon iPhone).
+Aucune étape de compilation : les fichiers sont servis tels quels par GitHub Pages.

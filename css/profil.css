@@ -1,0 +1,57 @@
+/* NORiA — Profil : sombre et feutré, entre les deux univers */
+body.t-prof{
+ --bg:#15171b;--bg2:#202329;--card:rgba(255,255,255,.055);--ink:#f3f4f6;--mut:#9b9fa8;--line:rgba(255,255,255,.08);
+ --acc:#cfd8c4;--acc-ink:#15171b;--field:rgba(255,255,255,.08);
+ --dock-bg:rgba(30,32,37,.84);--dock-ink:#f3f4f6;--dock-sel:rgba(255,255,255,.12);--dock-line:rgba(255,255,255,.07);
+ --as-bg:rgba(38,40,46,.97);--as-ink:#f3f4f6;--as-acc:#f3f4f6;--as-line:rgba(255,255,255,.08);--as-mut:#9b9fa8;
+ color-scheme:dark;
+ background:radial-gradient(120% 60% at 50% 0%,#2a2f38 0%,#15171b 60%) fixed,#15171b;
+}
+.pf{text-align:center;padding-top:var(--s5)}
+.pf .avb{position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;border:0;padding:0;overflow:hidden;background:linear-gradient(145deg,#3c4a3f,#262b31);color:#e8ece6;font:600 38px/1 var(--font-d);display:grid;place-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.pf .avb img{width:100%;height:100%;object-fit:cover}
+.pf .avb .ed{position:absolute;right:4px;bottom:4px;width:28px;height:28px;border-radius:50%;background:#f3f4f6;color:#15171b;display:grid;place-items:center}
+.pf .avb .ed .i{width:15px;height:15px}
+.pf .nm{all:unset;cursor:pointer;display:inline-block;margin-top:14px;font:700 24px/1.2 var(--font-d);letter-spacing:-.01em;border-radius:8px;padding:0 6px}
+.pf .since{margin:4px 0 0;color:var(--mut);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:var(--s6) var(--g) 0}
+.stat{background:var(--card);border-radius:var(--r-md);padding:14px 8px 12px;text-align:center;border:1px solid var(--line)}
+.stat .i{width:22px;height:22px;margin:0 auto 6px;display:block}
+.stat b{display:block;font:700 22px/1.1 var(--font-d);font-variant-numeric:tabular-nums}
+.stat small{display:block;margin-top:3px;font-size:12px;color:var(--mut)}
+.stat.v .i{color:#c792ea}.stat.h .i{color:#7fc8f8}.stat.l .i{color:#c9d9a5}
+.grp{margin:var(--s5) var(--g) 0;background:var(--card);border-radius:var(--r-md);border:1px solid var(--line);overflow:hidden}
+.li{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 16px;font-size:16px}
+.li+.li{border-top:1px solid var(--line)}
+.li .i{width:21px;height:21px;color:#d6d9df}
+.li span{flex:1}
+.li small{color:var(--mut);font-size:15px}
+.li .chev{width:18px;height:18px;color:var(--mut)}
+.li:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:var(--r-md)}
+.li.danger{color:#ff6b6e}.li.danger .i{color:#ff6b6e}
+.subh{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:var(--s2)}
+.subh .back{background:var(--field)}
+.subh h1{margin:0;font:700 28px/1.1 var(--font-d)}
+.txt{margin:var(--s4) var(--g) 0;color:#d6d9df;font-size:16px;line-height:1.5}
+.txt p{margin:0 0 12px}
+.txt h3{margin:18px 0 6px;font:700 17px/1.3 var(--font-d);color:#f3f4f6}
+.hist{list-style:none;margin:var(--s3) 0 0;padding:0 var(--g)}
+.hist .dh{margin:18px 0 6px;color:var(--mut);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hist .go{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:8px 0}
+.hist .cv{width:52px;flex:none;border-radius:9px}
+.hist .cv.p{width:42px}
+.hist b{display:block;font-size:15px;font-weight:600}
+.hist small{display:block;color:var(--mut);font-size:13px}
+.col{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+.col .stack{width:64px;height:64px;flex:none;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--bg2)}
+.col .stack img,.col .stack i{width:100%;height:100%;object-fit:cover;display:block}
+.col b{display:block;font-size:16px}
+.col small{color:var(--mut);font-size:13px}
+.mk{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mk .tm{all:unset;cursor:pointer;display:contents}
+.mk .cv{width:48px;border-radius:9px}
+.mk b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.mk small{display:block;color:var(--mut);font-size:13px}
+.mk .x{border:0;background:none;color:var(--mut);font-size:22px;width:36px;height:36px}
+.mk input{grid-column:2/4;height:38px;border-radius:9px;border:0;background:var(--field);padding:0 10px;font-size:15px;color:var(--ink)}
+.ver{text-align:center;color:var(--mut);font-size:12px;margin:var(--s6) 0 0}

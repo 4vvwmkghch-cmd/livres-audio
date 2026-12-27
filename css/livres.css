@@ -1,0 +1,33 @@
+/* NORiA — univers Bibliothèque (livres audio) : naturel, lumineux, apaisant */
+body.t-books{
+ --bg:#f6f3ea;--bg2:#ebe6d6;--card:#fffdf7;--ink:#1f2a20;--mut:#6d725f;--line:rgba(31,42,32,.1);
+ --acc:#2e4a32;--acc-ink:#fffdf7;--field:rgba(46,74,50,.08);
+ --forest:#2e4a32;--sage:#a3b18a;--olive:#6b7445;--leaf:#dfe6c8;--beige:#efe8d8;--honey:#e9d38c;
+ --dock-bg:rgba(250,248,240,.84);--dock-ink:#23301f;--dock-sel:rgba(46,74,50,.11);--dock-line:rgba(46,74,50,.08);
+}
+body.t-books .chip[aria-pressed=true]{background:var(--forest);color:#fffdf7}
+body.t-books .chip{border-color:rgba(46,74,50,.18)}
+body.t-books .grid .gh{color:var(--forest)}
+
+/* Bannière paysage */
+.hero{position:relative;margin:var(--s2) var(--g) 0;border-radius:var(--r-xl);overflow:hidden;aspect-ratio:16/12;max-height:340px;width:calc(100% - 2*var(--g));color:#fff;isolation:isolate}
+.hero svg.land{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,30,20,0) 35%,rgba(20,32,22,.62) 100%)}
+.hero .hx{position:absolute;left:22px;right:22px;bottom:22px}
+.hero p{margin:0 0 14px;font:600 23px/1.18 var(--font-d);letter-spacing:-.01em;text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.hero small{display:block;margin:-8px 0 14px;font-size:14px;opacity:.9}
+.hero .btn{height:42px;padding:0 18px;font-size:15px}
+
+/* Carte de l'accueil */
+.uc{position:relative;display:block;width:100%;border:0;padding:0;border-radius:var(--r-lg);overflow:hidden;text-align:left;color:#fff;isolation:isolate;aspect-ratio:2.25/1;box-shadow:0 10px 26px -16px rgba(0,0,0,.55)}
+.uc>svg,.uc>.bgimg{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
+.uc::after{content:"";position:absolute;inset:0;z-index:-1}
+.uc .ux{position:absolute;left:20px;bottom:16px;top:16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.uc b{font:700 23px/1.1 var(--font-d);letter-spacing:-.01em;max-width:9em}
+.uc .ul{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;opacity:.95}
+.uc .ul .i{width:16px;height:16px}
+.uc-books::after{background:linear-gradient(90deg,rgba(18,32,20,.55) 0%,rgba(18,32,20,0) 70%)}
+.uc+.uc{margin-top:14px}
+
+/* Tuiles des livres */
+body.t-books .tile .ts,.view.home .tile.book .ts{color:var(--mut)}

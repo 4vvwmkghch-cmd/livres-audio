@@ -1,0 +1,65 @@
+/* NORiA — univers Découvrir (films et séries) : sombre, cinématographique */
+body.t-disc{
+ --bg:#0a0a0b;--bg2:#17171a;--card:#141416;--ink:#f5f5f7;--mut:#9a9aa1;--line:rgba(255,255,255,.09);
+ --acc:#e5383b;--acc-ink:#fff;--field:rgba(255,255,255,.09);
+ --bord:#4a1119;--red:#c1272d;
+ --dock-bg:rgba(22,22,24,.82);--dock-ink:#f5f5f7;--dock-sel:rgba(255,255,255,.12);--dock-line:rgba(255,255,255,.07);
+ --as-bg:rgba(36,36,39,.97);--as-ink:#f5f5f7;--as-acc:#f5f5f7;--as-line:rgba(255,255,255,.08);--as-mut:#9a9aa1;
+ color-scheme:dark;
+}
+body.t-disc .view.disc{padding-top:0}
+body.t-disc .chip{border-color:rgba(255,255,255,.16);color:#e6e6ea}
+body.t-disc .chip[aria-pressed=true]{background:#f5f5f7;color:#0a0a0b}
+body.t-disc .cv{box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+body.t-disc .tile.on .cv{outline-color:var(--acc)}
+body.t-disc .empty{background:var(--card)}
+body.t-disc .empty .tip{background:#1d1d20}
+
+/* Grande bannière */
+.dhero{position:relative;min-height:min(78vh,560px);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--g) 26px;isolation:isolate;overflow:hidden;color:#fff}
+.dhero .bg{position:absolute;inset:0;z-index:-3;background:radial-gradient(90% 70% at 70% 30%,#7a1620 0%,#3a0b12 45%,#0a0a0b 80%)}
+.dhero .bg img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.dhero .bg svg{width:100%;height:100%}
+.dhero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(80% 60% at 60% 25%,rgba(193,39,45,.35),transparent 70%);mix-blend-mode:screen}
+.dhero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,10,11,.55) 0%,rgba(10,10,11,0) 22%,rgba(10,10,11,.15) 50%,rgba(10,10,11,.92) 86%,#0a0a0b 100%)}
+.dtop{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:var(--g);right:var(--g);display:flex;justify-content:space-between;align-items:center}
+.dtop .rb{background:rgba(0,0,0,.35);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dtop .lbl{font:700 17px/1 var(--font-d);letter-spacing:.01em;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.dhero .kick{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ff6b6e;margin-bottom:8px}
+.dhero h1{margin:0;font:800 36px/1.03 var(--font-d);letter-spacing:-.025em;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.dhero p{margin:10px 0 18px;color:rgba(255,255,255,.82);font-size:16px;max-width:30em}
+.dhero .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dhero .btn.light{height:46px}
+.dhero .rb.glass{width:46px;height:46px;background:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dhero .rb.glass[aria-pressed=true]{background:#fff;color:#0a0a0b}
+.dhero .pbar{height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin:0 0 16px;max-width:280px;overflow:hidden}
+.dhero .pbar i{display:block;height:100%;background:var(--acc)}
+
+/* Page d'une série ou d'un film */
+.det .dhero{min-height:min(70vh,520px)}
+.det .meta{color:rgba(255,255,255,.7);font-size:14px;margin:8px 0 16px;display:flex;flex-wrap:wrap;gap:6px 10px}
+.det .meta span+span::before{content:"·";margin-right:10px;opacity:.6}
+.det .gen{display:flex;flex-wrap:wrap;gap:6px;margin:0 var(--g) 0}
+.det .gen span{font-size:13px;padding:4px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.08);color:#d9d9de}
+.seas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px var(--g);margin:var(--s5) 0 var(--s3)}
+.seas::-webkit-scrollbar{display:none}
+.eps{list-style:none;margin:0;padding:0 var(--g)}
+.ep button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:8px;width:100%;min-height:64px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ep button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:8px}
+.ep .n{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#1b1b1e;font-weight:700;font-size:16px;color:#cfcfd4;font-variant-numeric:tabular-nums;position:relative}
+.ep .n .eq{position:static;width:28px;height:28px;background:var(--acc)}
+.ep .t{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep .d{color:var(--mut);font-size:14px;white-space:nowrap}
+.ep .bb{grid-column:2/4;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.ep .bb i{display:block;height:100%;background:var(--acc)}
+.ep.on .t{color:#ff6b6e}
+.ep.done .t,.ep.missing .t{color:var(--mut)}
+.back{all:unset;cursor:pointer;color:#fff;display:inline-flex;align-items:center;gap:2px;font-size:17px;min-height:40px;padding:0 12px 0 6px;border-radius:var(--r-pill);background:rgba(0,0,0,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.back .i{width:22px;height:22px}
+
+/* Carte de l'accueil */
+.uc-cine{background:#1a0b0e}
+.uc-cine::after{background:linear-gradient(90deg,rgba(10,6,7,.85) 0%,rgba(10,6,7,.25) 65%,rgba(10,6,7,.1) 100%)}
+.dhero .row{flex-wrap:nowrap}
+.dhero .row .btn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhero .row .rb{flex:none}
