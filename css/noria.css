@@ -90,7 +90,7 @@ body.hasmini .view{padding-bottom:calc(var(--dock-h) + var(--dock-gap) + 112px)}
 .badge{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:var(--r-pill);background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em;backdrop-filter:blur(6px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--gw,150px),1fr));gap:22px 14px;padding:0 var(--g);margin:0;list-style:none}
 .grid .tile{width:auto}
-.grid .gh{grid-column:1/-1;margin:10px 0 -8px;font:600 20px/1.2 var(--serif)}
+.grid .gh{grid-column:1/-1;margin:14px 0 -6px;font:600 19px/1.2 var(--font-d);letter-spacing:-.01em}
 
 /* Puces de filtre */
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px var(--g);margin:var(--s5) 0 0}
@@ -162,16 +162,41 @@ body.hasmini .view{padding-bottom:calc(var(--dock-h) + var(--dock-gap) + 112px)}
 .dropov.show{display:grid}
 
 /* Écran de lancement */
-#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(120% 80% at 80% 100%,#3a5a4c 0%,transparent 60%),linear-gradient(160deg,#1d2a2d 0%,#2b3d3a 45%,#16201f 100%);color:#e9efe9;transition:opacity .6s ease,visibility .6s}
-#splash svg.waves{position:absolute;inset:auto 0 0 0;width:100%;height:55%;opacity:.55}
-#splash .sw{position:relative;text-align:center}
-#splash .logo{font-size:52px;letter-spacing:.08em;display:block}
-#splash small{display:block;margin-top:12px;font-size:15px;opacity:.75;letter-spacing:.02em}
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(80% 50% at 50% 46%,rgba(95,220,124,.13) 0%,transparent 70%),#08090a;color:#f2f5f0;transition:opacity .6s ease,visibility .6s;cursor:pointer;outline:none}
+#splash .sw{display:flex;flex-direction:column;align-items:center;gap:18px}
+#splash .mark{width:112px;height:112px;filter:drop-shadow(0 0 22px rgba(120,230,120,.35))}
+#splash .logo{font-size:34px;letter-spacing:.22em;margin-left:.22em;color:#f2f5f0}
+#splash .tap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);margin:0;text-align:center;font-size:15px;letter-spacing:.04em;color:rgba(242,245,240,.62);animation:tapP 2.2s ease-in-out infinite}
+@keyframes tapP{0%,100%{opacity:.35}50%{opacity:1}}
+#splash.auto .tap{display:none}
+#splash.play{cursor:default}
+#splash.play .tap{animation:none;opacity:0;transition:opacity .3s}
+#splash.play .mark{animation:taDum 2.2s cubic-bezier(.3,.6,.2,1) forwards}
+#splash.play .logo{animation:logoOut 2.2s ease forwards}
+@keyframes taDum{0%{transform:scale(1)}6%{transform:scale(1.07)}11%{transform:scale(1)}17%{transform:scale(1.16);filter:drop-shadow(0 0 40px rgba(150,240,110,.7))}40%{transform:scale(1.12);filter:drop-shadow(0 0 30px rgba(150,240,110,.5))}100%{transform:scale(2.6);opacity:0;filter:drop-shadow(0 0 60px rgba(150,240,110,.9))}}
+@keyframes logoOut{0%,45%{opacity:1;transform:none}100%{opacity:0;transform:translateY(10px)}}
 #splash.out{opacity:0;visibility:hidden}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Accueil */
-.hello{margin:18px 0 2px;font:700 27px/1.15 var(--font-d);letter-spacing:-.02em}
+.hd.hh{align-items:flex-start;margin:10px 0 0}
+.hello{margin:0 0 4px;font:700 30px/1.12 var(--font-d);letter-spacing:-.025em}
 .hsub{margin:0;color:var(--mut);font-size:15px}
 .view.home .uc:first-child{margin-top:var(--s2)}
+
+/* Halo lumineux façon « Siri » autour de l'écran (page Audio Book) */
+.siri{display:none}
+body.t-books .siri{display:block;position:fixed;inset:0;z-index:28;pointer-events:none;overflow:hidden}
+@media(display-mode:standalone){body.t-books .siri{border-radius:50px}}
+.siri i{position:absolute;inset:0;overflow:hidden;
+ -webkit-mask:linear-gradient(90deg,#000,transparent var(--sw)),linear-gradient(270deg,#000,transparent var(--sw)),linear-gradient(180deg,#000,transparent var(--sw)),linear-gradient(0deg,#000,transparent var(--sw));
+ mask:linear-gradient(90deg,#000,transparent var(--sw)),linear-gradient(270deg,#000,transparent var(--sw)),linear-gradient(180deg,#000,transparent var(--sw)),linear-gradient(0deg,#000,transparent var(--sw))}
+.siri i.w{--sw:24px;opacity:.55;animation:siriBreath 4.5s ease-in-out infinite}
+.siri i.n{--sw:4px;opacity:1}
+.siri i::before{content:"";position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;
+ background:conic-gradient(from 0deg,#ffe14d,#9be34a,#2fd27a,#d4f24a,#ffd60a,#34c77b,#b6ee3c,#ffe14d);animation:siriSpin 6s linear infinite}
+.siri i.n::before{animation-duration:6s;animation-direction:reverse}
+@keyframes siriSpin{to{transform:rotate(1turn)}}
+@keyframes siriBreath{0%,100%{opacity:.3}50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.siri i::before,.siri i.w{animation:none}}

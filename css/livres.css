@@ -1,6 +1,6 @@
 /* NORiA — univers Bibliothèque (livres audio) : naturel, lumineux, apaisant */
 body.t-books{
- --bg:#f6f3ea;--bg2:#ebe6d6;--card:#fffdf7;--ink:#1f2a20;--mut:#6d725f;--line:rgba(31,42,32,.1);
+ --bg:#f7f6ef;--bg2:#ecebe0;--card:#fff;--ink:#1f2a20;--mut:#6d725f;--line:rgba(31,42,32,.1);
  --acc:#2e4a32;--acc-ink:#fffdf7;--field:rgba(46,74,50,.08);
  --forest:#2e4a32;--sage:#a3b18a;--olive:#6b7445;--leaf:#dfe6c8;--beige:#efe8d8;--honey:#e9d38c;
  --dock-bg:rgba(250,248,240,.84);--dock-ink:#23301f;--dock-sel:rgba(46,74,50,.11);--dock-line:rgba(46,74,50,.08);
@@ -9,14 +9,6 @@ body.t-books .chip[aria-pressed=true]{background:var(--forest);color:#fffdf7}
 body.t-books .chip{border-color:rgba(46,74,50,.18)}
 body.t-books .grid .gh{color:var(--forest)}
 
-/* Bannière paysage */
-.hero{position:relative;margin:var(--s2) var(--g) 0;border-radius:var(--r-xl);overflow:hidden;aspect-ratio:16/12;max-height:340px;width:calc(100% - 2*var(--g));color:#fff;isolation:isolate}
-.hero svg.land{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,30,20,0) 35%,rgba(20,32,22,.62) 100%)}
-.hero .hx{position:absolute;left:22px;right:22px;bottom:22px}
-.hero p{margin:0 0 14px;font:600 23px/1.18 var(--font-d);letter-spacing:-.01em;text-shadow:0 1px 12px rgba(0,0,0,.25)}
-.hero small{display:block;margin:-8px 0 14px;font-size:14px;opacity:.9}
-.hero .btn{height:42px;padding:0 18px;font-size:15px}
 
 /* Carte de l'accueil */
 .uc{position:relative;display:block;width:100%;border:0;padding:0;border-radius:var(--r-lg);overflow:hidden;text-align:left;color:#fff;isolation:isolate;aspect-ratio:2.25/1;box-shadow:0 10px 26px -16px rgba(0,0,0,.55)}
@@ -31,3 +23,19 @@ body.t-books .grid .gh{color:var(--forest)}
 
 /* Tuiles des livres */
 body.t-books .tile .ts,.view.home .tile.book .ts{color:var(--mut)}
+
+/* Carte « Reprendre » */
+#lResume{margin:4px 0 18px}
+.rsm{display:flex;align-items:center;gap:6px;padding:12px;border-radius:var(--r-lg);background:var(--card);box-shadow:0 1px 0 var(--line),0 12px 30px -22px rgba(31,42,32,.45)}
+.rgo{flex:1;min-width:0;display:flex;align-items:center;gap:14px;border:0;background:none;padding:0;text-align:left}
+.rgo .cv{width:76px;height:76px;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px -10px rgba(0,0,0,.5)}
+.rgo .cv img{width:100%;height:100%;object-fit:cover}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column}
+.rt small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#3f8f4f}
+.rt b{margin-top:3px;font:600 17px/1.25 var(--font-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt .ra{margin-top:2px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt .rp{margin-top:9px;height:4px;border-radius:2px;background:var(--field);overflow:hidden}
+.rt .rp i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#34c77b,#c9e94a)}
+.rpl{width:48px;height:48px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;background:var(--forest);color:#fff;padding:0}
+.rpl .i{width:22px;height:22px;fill:currentColor}
+body.t-books .hd h1{font-size:34px}
