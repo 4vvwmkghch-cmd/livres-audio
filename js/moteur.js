@@ -575,10 +575,8 @@ async function mkvRecipe(f,prog){
     if(T.perFrame){await r.need(q,Math.min(s,8));T.fb.push(B_cat([T.pre||B_U8(),r.bytes(q,Math.min(s,8))]))}}
    if(T.want)addFrame(T,q,s,ts,key);q+=s}
  };
- while(p<segEnd){
-  const e=await mkEl(r,p);
-  if(e.id===MK.INFO)await mkKids(r,e.ds,e.end,async k=>{if(k.id===MK.TCS)tcs=await mkUint(r,k)});
-  else if(e.id===MK.TRACKS)await mkKids(r,e.ds,e.end,async k=>{if(k.id!==MK.TE)return;
+ const seg0=p,tracksAt=new Set();
+const readTracks=async e=>{if(tracksAt.has(e.ds))return;tracksAt.add(e.ds);await mkKids(r,e.ds,e.end,async k=>{if(k.id!==MK.TE)return;
    const T={num:0,tt:0,codec:'',cp:null,lang:'eng',name:'',def:1,dd:0,w:0,h:0,rate:8000,ch:1,pre:null,enc:false,n:0,pts:[],key:[],fb:[]};
    await mkKids(r,k.ds,k.end,async c=>{
     if(c.id===MK.TN)T.num=await mkUint(r,c);else if(c.id===MK.TT)T.tt=await mkUint(r,c);else if(c.id===MK.CID)T.codec=await mkStr(r,c);
@@ -592,9 +590,27 @@ async function mkvRecipe(f,prog){
    T.type=T.tt===1?'v':T.tt===2?'a':'';
    T.ok=!T.enc&&(T.type==='v'?/^V_MPEG4\/ISO\/AVC|^V_MPEGH\/ISO\/HEVC/.test(T.codec)&&!!T.cp:T.type==='a'?/^A_AAC|^A_AC3$|^A_EAC3$|^A_MPEG\/L3$|^A_OPUS$/.test(T.codec):false);
    T.perFrame=T.codec==='A_OPUS'||T.codec==='A_EAC3';
-   T.ix=tracks.length;tracks.push(T);byNum.set(T.num,T)});
+   T.ix=tracks.length;tracks.push(T);byNum.set(T.num,T)})};
+ /* Sommaire (SeekHead) : où se trouvent les pistes si elles ne sont pas au début */
+ const seekTo=[];
+ const readSeek=async e=>{try{await mkKids(r,e.ds,e.end,async k=>{if(k.id!==0x4DBB)return;let id=0,pos=-1;await mkKids(r,k.ds,k.end,async x=>{if(x.id===0x53AB){await r.need(x.ds,x.size);id=0;for(let i=0;i<x.size;i++)id=id*256+r.u(x.ds+i)}else if(x.id===0x53AC)pos=await mkUint(r,x)});if(id===MK.TRACKS&&pos>=0)seekTo.push(seg0+pos)})}catch{}};
+ /* Pistes introuvables à leur place : sommaire, puis recherche de leur signature dans le fichier */
+ const findTracks=async()=>{
+  for(const q of seekTo){try{const e=await mkEl(r,q);if(e.id===MK.TRACKS)await readTracks(e)}catch{}if(tracks.length)return}
+  const sig=[0x16,0x54,0xAE,0x6B],CH=4<<20,zones=[[0,Math.min(S,64<<20)],[Math.max(0,S-(64<<20)),S]];
+  for(const [a0,a1] of zones)for(let q=a0;q<a1&&!tracks.length;q+=CH-3){
+   const buf=new Uint8Array(await f.slice(q,Math.min(a1,q+CH)).arrayBuffer());
+   for(let i=0;i+4<=buf.length&&!tracks.length;i++){if(buf[i]!==0x16||buf[i+1]!==0x54||buf[i+2]!==0xAE||buf[i+3]!==0x6B)continue;
+    try{const e=await mkEl(r,q+i);if(e.id===MK.TRACKS&&isFinite(e.end)&&e.end<=S&&e.size<(16<<20)){await readTracks(e);if(!tracks.some(t=>t.type))tracks.length=0}}catch{tracks.length=0}}}
+ };
+ while(p<segEnd){
+  const e=await mkEl(r,p);
+  if(e.id===MK.INFO)await mkKids(r,e.ds,e.end,async k=>{if(k.id===MK.TCS)tcs=await mkUint(r,k)});
+  else if(e.id===MK.TRACKS)await readTracks(e);
+  else if(e.id===0x114D9B74)await readSeek(e);
   else if(e.id===MK.CLUSTER){
-   if(!tracks.length)throw new MkvErr('MKV sans pistes.');
+   if(!tracks.length)await findTracks();
+   if(!tracks.length)throw new MkvErr(MKV_BAD);
    if(!tracks.some(t=>t.wantSet)){const v=tracks.find(t=>t.type==='v'&&t.ok);if(!v){const x=tracks.find(t=>t.type==='v');throw new MkvErr(x?'La vidéo de ce fichier ('+x.codec.replace(/^V_/,'')+') ne se lit pas sur iPhone.':'Pas de vidéo dans ce fichier.')}
     for(const t of tracks){t.want=t===v||(t.type==='a'&&t.ok);t.wantSet=1}}
    const ce=e.unk?segEnd:Math.min(segEnd,e.end);let q=e.ds,cl=0;
@@ -704,7 +720,8 @@ async function mkvGet(t,show){
 function mkvPick(R,b){const A=R.aud||[];if(!A.length)return null;const want=b&&bm(b.id).alang;
  return (want&&A.find(x=>x.label===want)||A.find(x=>x.fr)||A.find(x=>x.def)||A[0]).ix}
 async function mkvBlob(t,show,b){const R=await mkvGet(t,show);return mkvMp4(R,t.file,mkvPick(R,b||book))}
-const mkvMsg=e=>e instanceof MkvErr?e.message:'Impossible de lire ce MKV ('+(e&&e.message||e)+').';
+const MKV_BAD='Ce MKV est incomplet ou abîmé. S\'il vient d\'un téléchargement, vérifiez qu\'il est bien terminé à 100 %, puis rajoutez-le.';
+const mkvMsg=e=>e instanceof MkvErr?(/^(fin|lecture|hors|vint|bloc|opus)$/.test(e.message)?MKV_BAD:e.message):'Impossible de lire ce MKV ('+(e&&e.message||e)+').';
 /* Séries vidéo */
 const isV=b=>!!b&&String(b.id).startsWith('v:');
 const vmime={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',avi:'video/x-msvideo',webm:'video/webm',wmv:'video/x-ms-wmv',ts:'video/mp2t',m2ts:'video/mp2t',mpg:'video/mpeg',mpeg:'video/mpeg',flv:'video/x-flv','3gp':'video/3gpp'};
