@@ -1,41 +1,99 @@
-/* NORiA — univers Bibliothèque (livres audio) : naturel, lumineux, apaisant */
+/* NORiA — Audio Book : vert très sombre, jaune doré, titres à empattements */
 body.t-books{
- --bg:#f7f6ef;--bg2:#ecebe0;--card:#fff;--ink:#1f2a20;--mut:#6d725f;--line:rgba(31,42,32,.1);
- --acc:#2e4a32;--acc-ink:#fffdf7;--field:rgba(46,74,50,.08);
- --forest:#2e4a32;--sage:#a3b18a;--olive:#6b7445;--leaf:#dfe6c8;--beige:#efe8d8;--honey:#e9d38c;
- --dock-bg:rgba(250,248,240,.84);--dock-ink:#23301f;--dock-sel:rgba(46,74,50,.11);--dock-line:rgba(46,74,50,.08);
+ --bg:#10150c;--bg2:#1d2414;--card:rgba(255,240,180,.07);--ink:#fbf6e0;--mut:#c9c5a3;--line:rgba(255,240,180,.1);
+ --tabc:#ffd65a;--field:rgba(255,240,180,.12);
+ --as-bg:rgba(34,38,26,.97);--as-ink:#fbf6e0;--as-acc:#fbf6e0;--as-line:rgba(255,240,180,.08);--as-mut:#c9c5a3;
 }
-body.t-books .chip[aria-pressed=true]{background:var(--forest);color:#fffdf7}
-body.t-books .chip{border-color:rgba(46,74,50,.18)}
-body.t-books .grid .gh{color:var(--forest)}
+body.t-books .top h1{font:500 38px/1.05 var(--serif);letter-spacing:-1px}
+body.t-books .sh h2{font:500 25px/1.2 var(--serif);letter-spacing:-.4px;color:#fbf3d2}
+body.t-books .rb{background:rgba(255,240,180,.12)}
+/* Fond flou tiré de la pochette du livre choisi */
+.lbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lbg i{position:absolute;left:-30%;right:-30%;top:-10%;height:80vh;background:center/cover no-repeat;filter:blur(60px) saturate(1.2) brightness(.42);opacity:0;transition:opacity .6s ease}
+.lbg i.on{opacity:1}
+.lbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,21,12,0) 20%,#10150c 78%)}
+#vL{isolation:isolate}
 
+/* Carrousel 3D des livres en cours */
+.flow{position:relative;height:300px;margin-top:4px}
+.fl{display:flex;align-items:center;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0;list-style:none;padding:0 calc(50% - 131px);perspective:1000px;-webkit-overflow-scrolling:touch}
+.fl::-webkit-scrollbar{display:none}
+.fl li{flex:none;width:262px;height:262px;margin:0 -44px;scroll-snap-align:center;transform-style:preserve-3d}
+.fl li:first-child{margin-left:0}.fl li:last-child{margin-right:0}
+.fl button{all:unset;cursor:pointer;display:block;width:100%;height:100%;border-radius:22px;overflow:hidden;background:var(--bg2);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:var(--tf,none);will-change:transform}
+.fl button img{width:100%;height:100%;object-fit:cover}
+.fl button .ct{display:flex;align-items:flex-end;height:100%;padding:18px;font:500 24px/1.1 var(--serif);color:#fff}
+.fl button:focus-visible{outline:3px solid #ffd65a;outline-offset:3px}
 
-/* Carte de l'accueil */
-.uc{position:relative;display:block;width:100%;border:0;padding:0;border-radius:var(--r-lg);overflow:hidden;text-align:left;color:#fff;isolation:isolate;aspect-ratio:2.25/1;box-shadow:0 10px 26px -16px rgba(0,0,0,.55)}
-.uc>svg,.uc>.bgimg{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
-.uc::after{content:"";position:absolute;inset:0;z-index:-1}
-.uc .ux{position:absolute;left:20px;bottom:16px;top:16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.uc b{font:700 23px/1.1 var(--font-d);letter-spacing:-.01em;max-width:9em}
-.uc .ul{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;opacity:.95}
-.uc .ul .i{width:16px;height:16px}
-.uc-books::after{background:linear-gradient(90deg,rgba(18,32,20,.55) 0%,rgba(18,32,20,0) 70%)}
-.uc+.uc{margin-top:14px}
+/* Livre choisi : titre, chapitre, progression, lecture */
+.now{display:flex;align-items:center;gap:16px;padding:6px var(--g) 0;min-height:86px}
+.now .nt{all:unset;cursor:pointer;flex:1;min-width:0}
+.now b{display:block;font:500 24px/1.15 var(--serif);letter-spacing:-.5px;color:#fbf6e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now small{display:block;margin-top:4px;font-size:15px;color:#d6d2ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .pg{display:block;margin-top:12px;height:5px;border-radius:3px;background:rgba(255,240,180,.16);overflow:hidden}
+.now .pg i{display:block;height:100%;border-radius:3px;background:#ffd65a}
+.yb{width:62px;height:62px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;background:#ffd65a;color:#201703;padding:0;box-shadow:0 10px 26px -8px rgba(255,200,60,.5);transition:transform .15s}
+.yb:active{transform:scale(.92)}
+.yb .i{width:28px;height:28px}
 
-/* Tuiles des livres */
-body.t-books .tile .ts,.view.home .tile.book .ts{color:var(--mut)}
+/* S'endormir avec : pluie, feu, forêt */
+.amb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 var(--g)}
+.ab{height:118px;border:0;border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font-size:16px;transition:transform .15s}
+.ab:active{transform:scale(.96)}
+.ab .i{width:26px;height:26px}
+.ab b{font:500 21px/1 var(--serif)}
+.ab.rain{background:#2c5a48;color:#e4f6ea}
+.ab.fire{background:#f2b347;color:#2a1a03}
+.ab.wood{background:#c6d268;color:#1f2606}
 
-/* Carte « Reprendre » */
-#lResume{margin:4px 0 18px}
-.rsm{display:flex;align-items:center;gap:6px;padding:12px;border-radius:var(--r-lg);background:var(--card);box-shadow:0 1px 0 var(--line),0 12px 30px -22px rgba(31,42,32,.45)}
-.rgo{flex:1;min-width:0;display:flex;align-items:center;gap:14px;border:0;background:none;padding:0;text-align:left}
-.rgo .cv{width:76px;height:76px;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px -10px rgba(0,0,0,.5)}
-.rgo .cv img{width:100%;height:100%;object-fit:cover}
-.rt{flex:1;min-width:0;display:flex;flex-direction:column}
-.rt small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#3f8f4f}
-.rt b{margin-top:3px;font:600 17px/1.25 var(--font-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rt .ra{margin-top:2px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rt .rp{margin-top:9px;height:4px;border-radius:2px;background:var(--field);overflow:hidden}
-.rt .rp i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#34c77b,#c9e94a)}
-.rpl{width:48px;height:48px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;background:var(--forest);color:#fff;padding:0}
-.rpl .i{width:22px;height:22px;fill:currentColor}
-body.t-books .hd h1{font-size:34px}
+/* Tuiles des livres dans Ma bibliothèque */
+body.t-books .tile .cv{border-radius:18px;box-shadow:0 18px 30px -20px rgba(0,0,0,.8)}
+body.t-books .tile .tt{font:500 17px/1.2 var(--serif);color:#fbf6e0}
+body.t-books .tile .ts{color:#c9c5a3}
+.grid .gh{grid-column:1/-1;margin:10px 0 -8px;font:500 20px/1.2 var(--serif);color:#ffd65a}
+
+/* Fiche d'un livre */
+.fiche{position:relative;min-height:100vh;margin-top:calc(-1 * (env(safe-area-inset-top) + 14px))}
+.fh{position:relative;height:430px;overflow:hidden}
+.fh .bgi{position:absolute;inset:0;background:center/cover no-repeat;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.fb{margin-top:-66px;position:relative;padding:0 24px 20px;display:flex;flex-direction:column;gap:22px}
+.fb h1{margin:0;font:500 40px/1.02 var(--serif);letter-spacing:-1.2px;color:#fbf6e0;text-wrap:balance}
+.fb .meta{margin-top:8px;font-size:15px;color:#d6d2ae}
+.frow{display:flex;gap:10px}
+.frow .btn{flex:1;min-width:0;height:54px}
+.frow .btn.y{background:#ffd65a}
+.frow .rb{width:54px;height:54px;background:rgba(255,240,180,.14);color:#fbf6e0}
+.fb .desc{margin:0;font-size:16px;line-height:1.5;color:#e3dfc2}
+.chl{display:flex;flex-direction:column;gap:6px}
+.chl h2{margin:0 0 4px;font:500 25px/1.2 var(--serif);letter-spacing:-.4px;color:#fbf3d2}
+.chl ol{list-style:none;margin:0;padding:0}
+.chl li button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;min-height:60px;box-shadow:inset 0 -1px 0 rgba(255,240,180,.1)}
+.chl .n{width:28px;flex:none;font:400 20px/1 var(--serif);color:#a9ab86;font-variant-numeric:tabular-nums}
+.chl .t{flex:1;min-width:0;font-size:16px;font-weight:500;color:#fbf6e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chl .d{font-size:13px;color:#b9bb98;white-space:nowrap}
+.chl li.done .t{color:#b9bb98}
+.chl li.on button{padding:0 14px;margin:0 -14px;width:calc(100% + 28px);border-radius:18px;background:rgba(255,214,90,.14);box-shadow:none}
+.chl li.on .n,.chl li.on .d{color:#ffd65a}
+.chl li.on .t{font-weight:600}
+.chl li.missing .t{color:#8f9174}
+
+/* Mode veille */
+.veille{background:#060805;color:#fbf3d2;padding:0;overflow:hidden;z-index:70}
+.veille .halo{position:fixed;border-radius:var(--scr-r);animation:tourne 24s linear infinite,souffle 7s ease-in-out infinite}
+@keyframes souffle{0%,100%{opacity:.45}50%{opacity:1}}
+.vin{position:relative;z-index:2;height:100%;max-width:520px;margin:0 auto;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:calc(env(safe-area-inset-top) + 14px) 28px calc(env(safe-area-inset-bottom) + 30px)}
+.vh{display:flex;align-items:center;justify-content:space-between;margin:0 -4px}
+.vh span{font-size:14px;font-weight:600;color:#cfc9a4}
+.sp44{width:44px}
+.vbig{text-align:center;display:flex;flex-direction:column;gap:6px}
+.vmin{font:400 min(148px,36vw)/.9 var(--serif);letter-spacing:-7px;color:#ffe9a6;font-variant-numeric:tabular-nums}
+.vsub{font-size:17px;color:#cfc9a4}
+.vdur{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vdur button{height:50px;border:0;border-radius:25px;padding:0;font-size:15px;font-weight:600;background:#1d2014;color:#e9e2bc}
+.vdur button[aria-pressed=true]{background:#ffdc70;color:#201703}
+.vsons h2{margin:0 0 8px;font:500 23px/1.2 var(--serif)}
+.vs{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;height:58px;color:#fbf3d2;font-size:16px}
+.vs .l{width:96px;font-weight:600}
+.vs .bar{flex:1;height:6px;border-radius:3px;background:#2a2d1e;overflow:hidden}
+.vs .bar i{display:block;height:100%;border-radius:3px;transition:width .4s}
+.vs .v{width:46px;text-align:right;font-size:14px;color:#cfc9a4}

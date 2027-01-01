@@ -7,11 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NORiA">
-<meta name="theme-color" content="#f4f1ec">
+<meta name="theme-color" content="#08080a">
 <meta name="description" content="NORiA : votre bibliothèque personnelle de livres audio, de films et de séries.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/noria.css">
 <link rel="stylesheet" href="css/livres.css">
 <link rel="stylesheet" href="css/decouvrir.css">
@@ -22,7 +23,7 @@
 <body class="t-home">
 <div id="splash" role="button" tabindex="0" aria-label="Toucher pour entrer dans NORiA">
  <div class="sw">
-  <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f86a"/><stop offset=".5" stop-color="#5fdc7c"/><stop offset="1" stop-color="#16a868"/></linearGradient></defs><path d="M36 86V34L84 86V34" fill="none" stroke="url(#spg)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="#ffd65a"/><stop offset="1" stop-color="#4fe08a"/></linearGradient></defs><path d="M36 86V34L84 86V34" fill="none" stroke="url(#spg)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <span class="logo">NOR<i>i</i>A</span>
  </div>
  <p class="tap">Toucher pour entrer</p>
@@ -31,57 +32,51 @@
 <main>
  <!-- Accueil -->
  <section class="view home" id="vH">
-  <div class="pad">
-   <div class="hd hh"><div><h1 class="hello" id="hello">Bonjour</h1><p class="hsub">Que voulez-vous découvrir aujourd'hui ?</p></div><button class="av" id="avatar" type="button" aria-label="Ouvrir le profil"></button></div>
-   <label class="sbar"><i data-ic="search"></i><input id="q" type="search" placeholder="Rechercher un film, une série, un livre…" aria-label="Rechercher dans NORiA" autocomplete="off"></label>
+  <header class="top"><h1 id="hello">Ce soir</h1><div class="acts"><button class="rb" type="button" data-open="search" aria-label="Rechercher"><i data-ic="search"></i></button><button class="rb" type="button" data-open="add" aria-label="Ajouter"><i data-ic="plus"></i></button></div></header>
+  <div class="split" id="hSplit">
+   <button class="spl" type="button" id="spL" data-tab="L"><span class="bgi" id="spLi"></span><span class="sx"><i data-ic="headphones"></i><b>Écouter</b><small id="spLs">Vos livres audio</small></span></button>
+   <button class="spr" type="button" id="spR" data-tab="D"><span class="bgi" id="spRi"></span><span class="sx"><i data-ic="screen-play"></i><b>Regarder</b><small id="spRs">Films et séries</small></span></button>
   </div>
-  <div id="hRes" hidden></div>
-  <div id="hMain">
-   <div class="pad">
-    <button class="uc uc-cine" type="button" data-tab="D" id="ucCine"><span class="ux"><b>Films &amp; Séries</b><span class="ul">Explorer <i data-ic="arrow-right"></i></span></span></button>
-    <button class="uc uc-books" type="button" data-tab="L" id="ucBooks"><span class="ux"><b>Audio Book</b><span class="ul">Écouter <i data-ic="arrow-right"></i></span></span></button>
-   </div>
-   <div class="empty" id="hEmpty" hidden>
-    <h3>Bienvenue dans NORiA</h3>
-    <p>Ajoutez vos livres audio (M4B, MP3, M4A, FLAC…), vos films et vos séries (MP4, MOV, MKV), depuis Fichiers ou iCloud Drive. Tout reste sur ce téléphone : rien n'est envoyé en ligne.</p>
-    <p class="tip" id="installTip" hidden><strong>Installer sur l'iPhone :</strong> dans Safari, touchez Partager puis « Sur l'écran d'accueil ». NORiA s'ouvre alors en plein écran et garde votre bibliothèque.</p>
-    <div class="acts"><label class="btn" for="pick"><i data-ic="plus"></i>Ajouter des fichiers</label><button class="btn ghost" id="demo" type="button">Essayer un exemple</button></div>
-   </div>
-   <div id="hRows"></div>
+  <div class="empty" id="hEmpty" hidden>
+   <h3>Bienvenue dans NORiA</h3>
+   <p>Ajoutez vos livres audio (M4B, MP3, M4A, FLAC…), vos films et vos séries (MP4, MOV, MKV), depuis Fichiers ou iCloud Drive. Tout reste sur ce téléphone : rien n'est envoyé en ligne.</p>
+   <p class="tip" id="installTip" hidden><strong>Installer sur l'iPhone :</strong> dans Safari, touchez Partager puis « Sur l'écran d'accueil ». NORiA s'ouvre alors en plein écran et garde votre bibliothèque.</p>
+   <div class="acts"><button class="btn" type="button" data-open="add"><i data-ic="plus"></i>Ajouter des fichiers</button><button class="btn ghost" id="demo" type="button">Essayer un exemple</button></div>
   </div>
+  <div id="hRows"></div>
  </section>
 
  <!-- Audio Book : livres audio -->
  <section class="view books" id="vL" hidden>
-  <div class="pad">
-   <div class="hd"><h1>Audio Book</h1><div class="acts"><button class="rb" id="lSearchBtn" type="button" aria-label="Rechercher un livre" aria-expanded="false"><i data-ic="search"></i></button><label class="rb" for="pick" aria-label="Ajouter des livres"><i data-ic="plus"></i></label></div></div>
-   <label class="sbar" id="lSearch" hidden><i data-ic="search"></i><input id="lq" type="search" placeholder="Titre, auteur, tome…" aria-label="Rechercher un livre" autocomplete="off"></label>
+  <div class="lbg" id="lBg" aria-hidden="true"></div>
+  <div id="lList">
+   <header class="top"><h1>Audio Book</h1><div class="acts"><button class="rb" type="button" data-open="search" aria-label="Rechercher"><i data-ic="search"></i></button><button class="rb" type="button" data-open="add" data-mode="a" aria-label="Ajouter des livres"><i data-ic="plus"></i></button></div></header>
+   <div class="flow" id="lFlow" aria-label="Livres en cours"></div>
+   <div class="now" id="lNow"></div>
+   <section class="sec" id="lSleep"><div class="sh"><h2>S'endormir avec</h2></div>
+    <div class="amb"><button type="button" class="ab rain" data-amb="0"><i data-ic="cloud-rain"></i><b>Pluie</b></button><button type="button" class="ab fire" data-amb="1"><i data-ic="flame"></i><b>Feu</b></button><button type="button" class="ab wood" data-amb="2"><i data-ic="trees"></i><b>Forêt</b></button></div>
+   </section>
+   <section class="sec" id="lAll"><div class="sh"><h2>Ma bibliothèque</h2><button class="more" id="sortBtn" type="button"></button></div><ul class="grid g2" id="lib"></ul></section>
+   <div class="empty" id="lEmpty" hidden>
+    <h3>Votre bibliothèque est prête</h3>
+    <p>Touchez + et choisissez vos livres audio (M4B, MP3, M4A, OGG, OPUS, FLAC, WAV ou ZIP). Chaque livre est rangé par auteur, avec sa pochette.</p>
+    <div class="acts"><button class="btn" type="button" data-open="add" data-mode="a"><i data-ic="plus"></i>Ajouter des livres</button></div>
+   </div>
   </div>
-  <div class="pad" id="lResume" hidden></div>
-  <div class="chips" id="lChips" role="toolbar" aria-label="Filtrer les livres"></div>
-  <section class="sec" id="lAll">
-   <div class="sh"><h2 id="lAllTitle">Tous les livres</h2><button class="more" id="sortBtn" type="button"></button></div>
-   <ul class="grid" id="lib"></ul>
-  </section>
-  <div class="empty" id="lEmpty" hidden>
-   <h3>Votre bibliothèque est prête</h3>
-   <p>Touchez + et choisissez vos livres audio (M4B, MP3, M4A, OGG, OPUS, FLAC, WAV ou ZIP). Chaque livre est rangé par auteur, avec sa pochette.</p>
-   <div class="acts"><label class="btn" for="pick"><i data-ic="plus"></i>Ajouter des livres</label></div>
-  </div>
+  <div class="fiche bf" id="lDetail" hidden></div>
  </section>
 
- <!-- Découvrir : films et séries -->
+ <!-- Films & Série -->
  <section class="view disc" id="vD" hidden>
   <div id="dList">
    <div class="dhero" id="dHero"></div>
-   <div class="pad"><label class="sbar" id="dSearch" hidden><i data-ic="search"></i><input id="dq" type="search" placeholder="Rechercher un film ou une série…" aria-label="Rechercher un film ou une série" autocomplete="off"></label></div>
-   <div class="chips" id="dChips" role="toolbar" aria-label="Filtrer les vidéos"></div>
+   <div class="seg" id="dSeg" role="tablist" aria-label="Filtrer"></div>
    <div id="dRows"></div>
    <div class="empty" id="dEmpty" hidden>
     <h3>Vos films et séries</h3>
     <p>Touchez + et choisissez vos vidéos (MP4, M4V, MOV ou MKV). Les épisodes nommés comme « Série S07E01 » sont rangés par série et par saison ; les autres vidéos vont dans Films.</p>
     <p class="tip">Un MKV est préparé la première fois qu'on le lance (quelques secondes). Les fichiers AVI ne se lisent pas sur iPhone.</p>
-    <div class="acts"><label class="btn" for="pick"><i data-ic="plus"></i>Ajouter des vidéos</label></div>
+    <div class="acts"><button class="btn light" type="button" data-open="add" data-mode="v"><i data-ic="plus"></i>Ajouter des vidéos</button></div>
    </div>
   </div>
   <div class="det" id="dDetail" hidden></div>
@@ -94,47 +89,85 @@
  </section>
 </main>
 
+<div class="bfade" aria-hidden="true"></div>
+<div class="halo scr" id="halo" aria-hidden="true"><b class="h1"><i></i></b><b class="h2"><i></i></b><b class="h3"><i></i></b></div>
+
 <div class="mini" id="mini" hidden>
+ <div class="halo" aria-hidden="true"><b class="h2"><i></i></b><b class="h3"><i></i></b></div>
  <button class="mio" id="miniOpen" type="button" aria-label="Ouvrir le lecteur"><span class="mc" id="miniCover"></span><span class="tx"><b id="miniTitle"></b><small id="miniSub"></small></span></button>
  <button class="ib" id="miniPlay" type="button" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor"><path id="miniIc" d="M8 5v14l11-7z"/></svg></button>
- <button class="ib sm" id="miniFwd" type="button" aria-label="Avancer de 15 secondes"><i data-ic="rotate-cw"></i></button>
+ <button class="ib sm" id="miniFwd" type="button" aria-label="Avancer de 30 secondes"><i data-ic="rotate-cw"></i><span class="n15">30</span></button>
  <i class="mp" id="miniBar"></i>
 </div>
 
-<div class="siri" aria-hidden="true"><i class="w"></i><i class="n"></i></div>
 <nav class="dock" id="dock" aria-label="Navigation principale">
  <span class="ind" aria-hidden="true"></span>
- <button class="tab" id="tabH" type="button" aria-selected="true"><i data-ic="house"></i>Accueil</button>
+ <button class="tab" id="tabH" type="button" aria-selected="true"><i data-ic="house-fill"></i>Accueil</button>
  <button class="tab" id="tabL" type="button" aria-selected="false"><i data-ic="headphones"></i>Audio Book</button>
- <button class="tab" id="tabD" type="button" aria-selected="false"><i data-ic="compass"></i>Découvrir</button>
+ <button class="tab" id="tabD" type="button" aria-selected="false"><i data-ic="screen-play"></i>Films &amp; Série</button>
  <button class="tab" id="tabP" type="button" aria-selected="false"><i data-ic="user-round"></i>Profil</button>
 </nav>
 
+<!-- Recherche -->
+<div class="ov srch" id="srch" hidden role="dialog" aria-modal="true" aria-label="Recherche">
+ <div class="sbar"><label><i data-ic="search"></i><input id="sq" type="search" placeholder="Titre ou auteur" aria-label="Rechercher dans ma bibliothèque" autocomplete="off"></label><button class="lnk" type="button" data-close="srch">Fermer</button></div>
+ <div id="sRes"></div>
+</div>
+
+<!-- Ajouter -->
+<div class="ov addv" id="addv" hidden role="dialog" aria-modal="true" aria-label="Ajouter">
+ <header class="top"><h1>Ajouter</h1><button class="rb" type="button" data-close="addv" aria-label="Fermer"><i data-ic="x"></i></button></header>
+ <div class="split sm">
+  <button class="spl" type="button" id="adA" data-amode="a" aria-pressed="true"><span class="bgi" id="adAi"></span><span class="sx"><i data-ic="headphones"></i><b>Un audio<br>book</b></span></button>
+  <button class="spr" type="button" id="adV" data-amode="v" aria-pressed="false"><span class="bgi" id="adVi"></span><span class="sx"><i data-ic="screen-play"></i><b>Un film,<br>une série</b></span></button>
+ </div>
+ <section class="lst"><h2>Depuis</h2>
+  <button class="li" type="button" data-pickf="1"><span class="lic"><i data-ic="file"></i></span><span class="lt">Fichiers<small id="adFmt">M4B, MP3, M4A, FLAC, ZIP</small></span><i data-ic="chevron-right" class="chev"></i></button>
+  <button class="li" type="button" data-pickf="1"><span class="lic"><i data-ic="cloud"></i></span><span class="lt">iCloud Drive<small>Dans Fichiers, onglet Parcourir</small></span><i data-ic="chevron-right" class="chev"></i></button>
+  <button class="li" type="button" id="adPh" data-pickv="1"><span class="lic"><i data-ic="photos"></i></span><span class="lt">Photothèque<small>Tes vidéos perso</small></span><i data-ic="chevron-right" class="chev"></i></button>
+ </section>
+ <div class="afoot"><p id="adNote"></p><button class="btn big" type="button" id="adGo" data-pickf="1">Choisir un fichier</button></div>
+</div>
+
+<!-- Mode veille -->
+<div class="ov veille" id="veille" hidden role="dialog" aria-modal="true" aria-label="Mode veille">
+ <div class="halo" aria-hidden="true"><b class="h1"><i></i></b><b class="h2"><i></i></b><b class="h3"><i></i></b></div>
+ <div class="vin">
+  <header class="vh"><button class="rb" type="button" data-close="veille" aria-label="Fermer"><i data-ic="chevron-down"></i></button><span>Mode veille</span><span class="sp44"></span></header>
+  <div class="vbig"><div class="vmin" id="vMin">30</div><div class="vsub" id="vSub">minutes, puis le son s'efface</div></div>
+  <div class="vdur" id="vDur"></div>
+  <section class="vsons"><h2>Sous la voix</h2><div id="vSons"></div></section>
+  <button class="btn big y" type="button" id="vGo">Lancer la veille</button>
+ </div>
+</div>
+
 <div class="player paused" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Lecture en cours">
+ <div class="pbg" id="pbg" aria-hidden="true"></div>
  <div class="shade"></div>
+ <div class="halo" aria-hidden="true"><b class="h1"><i></i></b><b class="h2"><i></i></b><b class="h3"><i></i></b></div>
  <div class="pin">
   <div class="ptop">
-   <button class="ib" id="close" type="button" aria-label="Fermer le lecteur"><i data-ic="chevron-down"></i></button>
-   <span class="grab" aria-hidden="true"></span>
-   <span class="r"><button class="ib" id="cast" type="button" aria-label="Lire sur un autre appareil" hidden><i data-ic="cast"></i></button><button class="ib" id="pMore" type="button" aria-label="Plus d'options"><i data-ic="ellipsis"></i></button></span>
+   <button class="ib gl" id="close" type="button" aria-label="Fermer le lecteur"><span class="ca"><i data-ic="chevron-down"></i></span><span class="cv2"><i data-ic="x"></i></span></button>
+   <span class="plbl" id="pLbl"></span>
+   <button class="ib gl" id="chapBtn" type="button" aria-label="Chapitres"><i data-ic="list"></i></button>
   </div>
   <div class="cover" id="cover"></div>
-  <div class="vbox" id="vbox"><div class="vbg" id="vbg"></div><video id="v" playsinline webkit-playsinline preload="metadata" x-webkit-airplay="deny" disableremoteplayback></video><button class="fsb pipb" id="pip" type="button" aria-label="Image dans l’image : continuer la vidéo en petit" hidden><i data-ic="picture-in-picture-2"></i></button><button class="fsb" id="fs" type="button" aria-label="Plein écran"><i data-ic="maximize"></i></button></div>
-  <div class="pt"><div class="ptx"><h2 id="pTitle"></h2><p id="chap"></p></div><button class="ib vmore" id="pMore2" type="button" aria-label="Plus d'options"><i data-ic="ellipsis"></i></button></div>
-  <input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="Position">
-  <div class="times"><span id="cur">0:00</span><span id="left">-0:00</span></div>
+  <div class="vbox" id="vbox"><div class="vbg" id="vbg"></div><video id="v" playsinline webkit-playsinline preload="metadata" x-webkit-airplay="deny" disableremoteplayback></video><button class="fsb pipb" id="pip" type="button" aria-label="Image dans l’image : continuer la vidéo en petit" hidden><i data-ic="picture-in-picture-2"></i></button><button class="fsb" id="fs" type="button" aria-label="Plein écran" hidden><i data-ic="maximize"></i></button></div>
+  <div class="pt"><h2 id="pTitle"></h2><p id="chap"></p></div>
+  <div class="sk"><div class="times"><span id="cur">0:00</span><span id="left">-0:00</span></div><input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="Position"></div>
   <div class="ctrl">
    <button class="ic sm" id="prev" type="button" aria-label="Chapitre précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
    <button class="ic" id="back" type="button" aria-label="Reculer de 15 secondes"><i data-ic="rotate-ccw"></i><span class="n15">15</span></button>
    <button class="ic big" id="play" type="button" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIc" d="M8 5v14l11-7z"/></svg></button>
-   <button class="ic" id="fwd" type="button" aria-label="Avancer de 15 secondes"><i data-ic="rotate-cw"></i><span class="n15">15</span></button>
+   <button class="ic" id="fwd" type="button" aria-label="Avancer de 30 secondes"><i data-ic="rotate-cw"></i><span class="n15">30</span></button>
    <button class="ic sm" id="next" type="button" aria-label="Chapitre suivant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
   </div>
   <div class="prow">
-   <button class="pbn" id="spBtn" type="button" aria-label="Vitesse de lecture">1,0×</button>
-   <button class="pbn" id="slBtn" type="button" aria-label="Minuterie de sommeil" aria-pressed="false"><i data-ic="moon"></i><small id="sleepLeft"></small></button>
+   <button class="pbn" id="spBtn" type="button" aria-label="Vitesse de lecture"><i data-ic="gauge"></i><span id="spTxt">1×</span></button>
+   <button class="pbn" id="slBtn" type="button" aria-label="Mode veille" aria-pressed="false"><i data-ic="moon"></i><span class="lb">Veille</span><small id="sleepLeft"></small></button>
+   <button class="pbn" id="cast" type="button" aria-label="Lire sur un autre appareil" hidden><i data-ic="cast"></i></button>
    <button class="pbn" id="subBtn" type="button" aria-label="Sous-titres et langue audio" hidden><i data-ic="captions"></i></button>
-   <button class="pbn" id="chapBtn" type="button" aria-label="Chapitres"><i data-ic="list"></i></button>
+   <button class="pbn" id="pMore" type="button" aria-label="Plus d'options"><i data-ic="ellipsis"></i></button>
   </div>
   <div class="volr"><i data-ic="volume-1"></i><input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume"><i data-ic="volume-2"></i></div>
   <button class="nextc" id="nextCard" type="button" hidden><span class="mc" id="nextCover"></span><span><b id="nextLbl">Prochaine lecture</b><small id="nextSub"></small></span><i data-ic="chevron-right"></i></button>
@@ -152,7 +185,7 @@
 <div class="as" id="as" hidden><div class="asb"><div class="asg" id="asItems"></div><button class="asc" id="asCancel" type="button">Annuler</button></div></div>
 <p id="note" role="status" hidden></p>
 <div class="dropov" id="drop">Déposez vos fichiers</div>
-<input id="pick" type="file" multiple hidden><input id="pickCover" type="file" accept="image/*" hidden><input id="pickPhoto" type="file" accept="image/*" hidden><input id="pickSub" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden>
+<input id="pick" type="file" multiple hidden><input id="pickVid" type="file" accept="video/*" multiple hidden><input id="pickCover" type="file" accept="image/*" hidden><input id="pickPhoto" type="file" accept="image/*" hidden><input id="pickSub" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden>
 <audio id="a" preload="metadata"></audio>
 
 <script src="js/icones.js"></script>
@@ -160,6 +193,7 @@
 <script src="js/moteur.js"></script>
 <script src="js/art.js"></script>
 <script src="js/interface.js"></script>
+<script src="js/ambiance.js"></script>
 <script src="js/demarrage.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;const m=document.querySelectorAll('audio,video');if([...m].every(x=>x.paused))location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')g.update().catch(()=>{})})}).catch(()=>{})}</script>
 </body>
